@@ -1,0 +1,17 @@
+{
+  "name": "system-design",
+  "description": "HelloInterview 'System Design in a Hurry' framework as a working skill — Requirements → Core Entities → API → Data Flow → High-Level Design → Deep Dives. Bundled 49-page reference corpus covers concepts, patterns, technologies, worked examples, and a quantified numbers-to-know sheet. Composes with isaqb-architecture-governance.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Vitalii Kotivskyi"
+  },
+  "keywords": [
+    "system-design",
+    "architecture",
+    "distributed-systems",
+    "hellointerview",
+    "scalability",
+    "trade-offs",
+    "interview-prep"
+  ]
+}

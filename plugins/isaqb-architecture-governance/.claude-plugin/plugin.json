@@ -1,0 +1,17 @@
+{
+  "name": "isaqb-architecture-governance",
+  "description": "iSAQB/CPSA-F + arc42 architecture governance: vision, context view, building-block view, runtime view, deployment view, quality scenarios (Stimulus/Environment/Response/Measure), ADRs with alternatives tables, and a risks register with review triggers.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Vitalii Kotivskyi"
+  },
+  "keywords": [
+    "architecture",
+    "governance",
+    "isaqb",
+    "arc42",
+    "cpsa-f",
+    "adr",
+    "quality-attributes"
+  ]
+}

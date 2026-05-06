@@ -1,0 +1,15 @@
+{
+  "name": "c4-architecture",
+  "description": "Generate C4 model architecture diagrams in Mermaid syntax — Context, Container, Component, Dynamic, Deployment. Composes with isaqb-architecture-governance: when both are loaded, C4 diagrams are embedded inside the iSAQB view files rather than scattered in a parallel folder.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Vitalii Kotivskyi"
+  },
+  "keywords": [
+    "architecture",
+    "c4",
+    "diagrams",
+    "mermaid",
+    "documentation"
+  ]
+}
