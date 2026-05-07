@@ -1,6 +1,14 @@
 MIT License
 
-Copyright (c) 2026 Thorsten Hindermann and contributors
+Copyright (c) 2026 Vitalii Kotivskyi
+
+Portions of this work derive from prior MIT-licensed projects:
+  Copyright (c) 2025 Thorsten Hindermann
+    — for templates and guidance documents under
+      plugins/architecture-governance/skills/isaqb-architecture-governance/
+      and plugins/architecture-governance/skills/secure-architecture-governance/,
+      derived from the spec-kit-preset-isaqb-architecture-governance
+      and spec-kit-preset-architecture-governance presets respectively.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

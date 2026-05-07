@@ -83,12 +83,10 @@ architecture-governance-skills/
 │       └── skills/
 │           ├── isaqb-architecture-governance/
 │           │   ├── SKILL.md
-│           │   ├── LICENSE
 │           │   ├── templates/   (8 arc42-shape evidence templates)
 │           │   └── references/  (6 guidance docs incl. cheatsheet)
 │           ├── secure-architecture-governance/
 │           │   ├── SKILL.md
-│           │   ├── LICENSE
 │           │   ├── templates/   (6 evidence templates: threat model, S-ADR, arc42 §8, security quality scenarios, Zero Trust, SAMM)
 │           │   └── references/  (6 guidance docs incl. cheatsheet)
 │           ├── c4-architecture/
@@ -104,12 +102,13 @@ architecture-governance-skills/
 │   ├── system-design/{iteration-1,iteration-2}/
 │   └── cross-skill-stress-test/iteration-1/
 ├── CROSS_SKILL_AUDIT.md
+├── LICENSE
 └── README.md
 ```
 
 ## License
 
-MIT — same as the upstream presets that the iSAQB and secure-architecture skills derive from. See each skill's `LICENSE` file.
+MIT — single repo-level [`LICENSE`](./LICENSE). It carries both the primary copyright (Vitalii Kotivskyi, for the skill wrappers, composition rules, ADR-routing logic, and the cross-skill consistency design) and the upstream attribution (Thorsten Hindermann, for the iSAQB and secure-architecture preset templates and guidance documents this work derives from). Both are MIT, so the same permissive terms apply to the whole repo.
 
 ## Contributing
 
