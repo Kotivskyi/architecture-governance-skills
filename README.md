@@ -63,6 +63,8 @@ Headline iter-2 numbers (with-skill vs without-skill baseline):
 
 When you want to test a new model: rerun the prompts in `evals/<skill>/iteration-N/eval-*/eval_metadata.json` against that model with the bundled SKILL.md, grade against the same assertions, and compare timings + pass rate to the published baselines. The eval setup is intentionally framework-agnostic so you can swap the executor.
 
+Full eval-tree convention — file layout, naming rules, when to start a new iteration, how to sync working dir → published `evals/`, how to benchmark a new model — is documented in [`EVALS.md`](./EVALS.md).
+
 ## Provenance
 
 - **isaqb-architecture-governance** templates and guidance documents are derived from [`spec-kit-preset-isaqb-architecture-governance`](https://github.com/hindermath/spec-kit-preset-isaqb-architecture-governance) v0.1.0 by Thorsten Hindermann (MIT). Four of the eight evidence templates were modified to add a `## Diagram` placeholder for C4 composition; the rest are byte-identical to upstream.
@@ -102,6 +104,7 @@ architecture-governance-skills/
 │   ├── system-design/{iteration-1,iteration-2}/
 │   └── cross-skill-stress-test/iteration-1/
 ├── CROSS_SKILL_AUDIT.md
+├── EVALS.md                                        # eval-tree convention & how to benchmark a new model
 ├── LICENSE
 └── README.md
 ```
