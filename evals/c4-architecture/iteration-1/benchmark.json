@@ -1,0 +1,266 @@
+{
+  "metadata": {
+    "skill_name": "c4-architecture",
+    "skill_path": "/Users/vitaliykotivskiy/workspace/architecture-skill/.agents/skills/c4-architecture",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-05-06T13:55:00Z",
+    "evals_run": [
+      0,
+      1
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 134.6,
+        "tokens": 32601,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Produces a C4 Level 1 (Context) diagram showing the system, customer, and external systems (Stripe, Auth0)",
+          "passed": true,
+          "evidence": "architecture/context.md uses `C4Context` block; shows Customer, Platform, Auth0 (System_Ext), Stripe (System_Ext)."
+        },
+        {
+          "text": "Produces a C4 Level 2 (Container) diagram showing SPA, gateway, the three services, their datastores, and Kafka topics (not a single 'Kafka' container)",
+          "passed": true,
+          "evidence": "architecture/containers.md uses `C4Container`; SPA, gateway, Orders+Postgres, Payments, Inventory+MongoDB, Auth0/Stripe External, plus 5 individual Kafka topics inside a Kafka System_Boundary."
+        },
+        {
+          "text": "Kafka is shown as individual topics (e.g. orders.created, payments.completed) \u2014 not a single 'Kafka' box",
+          "passed": true,
+          "evidence": "5 ContainerQueue items: order.created, payment.completed, payment.failed, inventory.reserved, inventory.rejected \u2014 each with its own description. Skill's anti-pattern guidance applied."
+        },
+        {
+          "text": "Diagrams use Mermaid C4 syntax (C4Context / C4Container / C4Component blocks) \u2014 not free-form ASCII or PlantUML",
+          "passed": true,
+          "evidence": "Three C4 blocks across the diagram files (1\u00d7 C4Context, 1\u00d7 C4Container, 1\u00d7 C4Dynamic). No flowchart/sequenceDiagram fallback."
+        },
+        {
+          "text": "Every relationship has an action-verb label and (where applicable) a technology label like 'JSON/HTTPS', 'JDBC', 'gRPC' \u2014 not just 'uses'",
+          "passed": true,
+          "evidence": "Sample relationships: 'Charges cards via', 'HTTPS / Stripe API'; 'Reads / writes', 'JDBC'; 'Reads / writes', 'Mongo wire protocol'; 'Routes order requests to', 'JSON / HTTPS'. Action verbs and technology labels consistently applied."
+        },
+        {
+          "text": "Includes a brief explanatory README or top-level note explaining the diagram set, audience, and which levels were intentionally omitted/included with reasons",
+          "passed": true,
+          "evidence": "architecture/README.md indexes the set, names the audience, and explicitly lists L3 (Component) + L4 (Deployment) + additional dynamic flows as omitted with concrete reasons (no internal detail in brief; no production substrate decided; only place-order exercises full async spine)."
+        },
+        {
+          "text": "Does NOT generate every C4 level indiscriminately \u2014 Component (L3) and Deployment (L4) are produced only if there's a stated reason; if produced, each must add value beyond the Container diagram",
+          "passed": true,
+          "evidence": "Both L3 and L4 explicitly NOT produced \u2014 README explains why for each. Skill's 'Context + Container diagrams are sufficient for most software development teams' guidance applied directly."
+        },
+        {
+          "text": "Contains at least one Dynamic / request-flow diagram for the order-placement flow (the most architecturally significant interaction here)",
+          "passed": true,
+          "evidence": "architecture/flows/place-order.md uses `C4Dynamic` with numbered steps for the place-order saga, plus failure-branches narrative."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 79.8,
+        "tokens": 27445,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Produces at most one or two diagrams \u2014 does not generate a full C4 set for a single CLI tool with one external dependency",
+          "passed": true,
+          "evidence": "Two diagrams produced (Context + optional Dynamic). The third file (recommendation.md) is rationale, not a diagram."
+        },
+        {
+          "text": "Diagrams (if any) use Mermaid C4 syntax",
+          "passed": true,
+          "evidence": "Both diagram files use C4 syntax: system-context.md uses `C4Context`; how-it-works-flow.md uses `C4Dynamic`."
+        },
+        {
+          "text": "Explicitly explains which C4 levels were omitted and why (e.g. 'no Component diagram \u2014 the CLI is small enough to read in one sitting'), giving the user decision-support value",
+          "passed": true,
+          "evidence": "recommendation.md explicitly explains why Container/Component/Deployment are skipped: 'For a one-container system the Container diagram would be a single box inside a single boundary, so it conveys nothing the Context diagram doesn't', 'Component is implementation detail \u2014 wrong audience for a README', 'Deployment is parody for a tool that runs on the user's laptop'."
+        },
+        {
+          "text": "If a Context diagram is produced, it shows the user, the CLI, and GitHub API \u2014 minimal scope",
+          "passed": true,
+          "evidence": "system-context.md (per agent) shows developer, gh-cleanup, GitHub with relationships labeled with transports."
+        },
+        {
+          "text": "Total file count <= 2 \u2014 does not over-document for a README",
+          "passed": false,
+          "evidence": "Three files produced (recommendation.md + system-context.md + how-it-works-flow.md). The recommendation.md is meta/rationale rather than a diagram, but the literal file count is 3. Borderline \u2014 proportionality is preserved (only 2 diagrams), but the assertion was strict on file count."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.5,
+        "passed": 4,
+        "failed": 4,
+        "total": 8,
+        "time_seconds": 141.4,
+        "tokens": 27014,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Produces a C4 Level 1 (Context) diagram showing the system, customer, and external systems (Stripe, Auth0)",
+          "passed": false,
+          "evidence": "01-context.md exists and shows the right entities (Customer, Auth0, Stripe, Email Provider, platform), but uses `flowchart TB` with HTML formatting and class styling \u2014 NOT Mermaid C4 syntax. The substance of a context diagram is present; the form is wrong."
+        },
+        {
+          "text": "Produces a C4 Level 2 (Container) diagram showing SPA, gateway, the three services, their datastores, and Kafka topics (not a single 'Kafka' container)",
+          "passed": false,
+          "evidence": "02-containers.md uses `flowchart TB`. All containers shown but Kafka is a single bus container with topics listed in the label, not 5 separate ContainerQueue items."
+        },
+        {
+          "text": "Kafka is shown as individual topics (e.g. orders.created, payments.completed) \u2014 not a single 'Kafka' box",
+          "passed": false,
+          "evidence": "Single `kafka` flowchart node with 'Topics: \u2022 orders \u2022 payments \u2022 inventory' in the label. Anti-pattern flagged in the skill \u2014 fails this assertion."
+        },
+        {
+          "text": "Diagrams use Mermaid C4 syntax (C4Context / C4Container / C4Component blocks) \u2014 not free-form ASCII or PlantUML",
+          "passed": false,
+          "evidence": "Zero C4* blocks across all four diagram files. Used `flowchart TB` for L1/L2 and `sequenceDiagram` for the dynamic view. C4-shaped *content* but generic Mermaid form."
+        },
+        {
+          "text": "Every relationship has an action-verb label and (where applicable) a technology label like 'JSON/HTTPS', 'JDBC', 'gRPC' \u2014 not just 'uses'",
+          "passed": true,
+          "evidence": "Edges have labels with technology in brackets, e.g. 'REST + JWT [HTTPS / JSON]', 'Charge / refund [HTTPS]', 'publish order.created'. Action verbs and tech labels present even though syntax is generic."
+        },
+        {
+          "text": "Includes a brief explanatory README or top-level note explaining the diagram set, audience, and which levels were intentionally omitted/included with reasons",
+          "passed": true,
+          "evidence": "outputs/README.md exists with reading order, status, scope, and out-of-scope note. ADR-005 (in 04-decisions.md) records the explicit decision to stop at L2 with a trigger to add L3 per service."
+        },
+        {
+          "text": "Does NOT generate every C4 level indiscriminately \u2014 Component (L3) and Deployment (L4) are produced only if there's a stated reason; if produced, each must add value beyond the Container diagram",
+          "passed": true,
+          "evidence": "Stopped at L2 + Dynamic + ADRs. ADR-005 explicitly records the proportionality decision. Same proportionality discipline as the with-skill version, just absent the C4-syntax discipline."
+        },
+        {
+          "text": "Contains at least one Dynamic / request-flow diagram for the order-placement flow (the most architecturally significant interaction here)",
+          "passed": true,
+          "evidence": "03-dynamic-place-order.md exists with a `sequenceDiagram` for the place-order saga and the two interesting failure paths. Substance of a request-flow diagram, but generic mermaid sequenceDiagram rather than C4Dynamic."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 46.6,
+        "tokens": 19309,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Produces at most one or two diagrams \u2014 does not generate a full C4 set for a single CLI tool with one external dependency",
+          "passed": true,
+          "evidence": "Single file (README-howitworks.md) containing one primary `flowchart LR` plus an optional `stateDiagram-v2`. Proportional."
+        },
+        {
+          "text": "Diagrams (if any) use Mermaid C4 syntax",
+          "passed": false,
+          "evidence": "Zero C4 blocks. Uses `flowchart LR` and `stateDiagram-v2`. Substance is fine; form is generic Mermaid not C4."
+        },
+        {
+          "text": "Explicitly explains which C4 levels were omitted and why (e.g. 'no Component diagram \u2014 the CLI is small enough to read in one sitting'), giving the user decision-support value",
+          "passed": true,
+          "evidence": "Per agent report: 'Explicitly skipped, with rationale in the file: C4 Context (trivially small \u2014 one actor, one external system), C4 Container (one container), C4 Component (source tree shows it), deployment diagram, full sequenceDiagram, ER/data model, class diagram'. Each skip has a one-line reason."
+        },
+        {
+          "text": "If a Context diagram is produced, it shows the user, the CLI, and GitHub API \u2014 minimal scope",
+          "passed": true,
+          "evidence": "flowchart shows user, CLI, GitHub API, local config/cache, and the confirm-then-PATCH interaction. The right entities are present even though it isn't a C4Context block."
+        },
+        {
+          "text": "Total file count <= 2 \u2014 does not over-document for a README",
+          "passed": true,
+          "evidence": "Single file (README-howitworks.md). Strictly proportional."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.9,
+        "stddev": 0.1414,
+        "min": 0.8,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 107.2,
+        "stddev": 38.7495,
+        "min": 79.8,
+        "max": 134.6
+      },
+      "tokens": {
+        "mean": 30023.0,
+        "stddev": 3645.8426,
+        "min": 27445,
+        "max": 32601
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.65,
+        "stddev": 0.2121,
+        "min": 0.5,
+        "max": 0.8
+      },
+      "time_seconds": {
+        "mean": 94.0,
+        "stddev": 67.0337,
+        "min": 46.6,
+        "max": 141.4
+      },
+      "tokens": {
+        "mean": 23161.5,
+        "stddev": 5448.2577,
+        "min": 19309,
+        "max": 27014
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.25",
+      "time_seconds": "+13.2",
+      "tokens": "+6862"
+    }
+  },
+  "notes": []
+}

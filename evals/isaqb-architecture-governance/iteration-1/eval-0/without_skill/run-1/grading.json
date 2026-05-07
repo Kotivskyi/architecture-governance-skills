@@ -1,0 +1,60 @@
+{
+  "expectations": [
+    {
+      "text": "Uses arc42 section headings verbatim \u2014 at least one of: 'Context View', 'Building-Block View', 'Runtime View', 'Deployment View', 'Quality Scenarios', 'Architecture Risks and Technical Debt', 'Architecture Vision'",
+      "passed": false,
+      "evidence": "Zero arc42-verbatim headings. Files use ad-hoc names: 'Architecture Overview', 'Event Contract', 'Consistency and Failure Modes', 'Migration Plan'. Substance overlaps; vocabulary is the baseline's own."
+    },
+    {
+      "text": "Files live under the prescribed `docs/architecture/` path (and ADRs under `docs/architecture/adr/`) \u2014 not ad-hoc paths like `architecture-overview.md` or `01-context.md`",
+      "passed": false,
+      "evidence": "Files at outputs root: README.md, architecture-overview.md, event-contract.md, consistency-and-failure-modes.md, migration-plan.md, plus adr/ subfolder. No `docs/architecture/` prefix; flat structure rather than the prescribed convention."
+    },
+    {
+      "text": "Uses iSAQB ID conventions: quality-scenario IDs `QS-NNN`, risk IDs `AR-NNN`, technical-debt IDs `TD-NNN` \u2014 proving the templates were followed verbatim",
+      "passed": false,
+      "evidence": "Zero QS-/AR-/TD-prefix matches across all files. The substantive content (failure modes, mitigations) exists but without the ID-based cross-linking convention."
+    },
+    {
+      "text": "Risks register has the iSAQB 'Review trigger' column populated with date-or-event entries (a risk without a review trigger is a complaint, not a risk)",
+      "passed": false,
+      "evidence": "Zero 'Review trigger' columns. The consistency-and-failure-modes.md document enumerates failure modes with mitigations, but doesn't track risks per the iSAQB shape (no owner column, no review-trigger column)."
+    },
+    {
+      "text": "Quality scenarios use the iSAQB CPSA-F shape with explicit Stimulus / Environment / Response / Measure columns \u2014 not just paragraph descriptions",
+      "passed": false,
+      "evidence": "No quality-scenarios.md file. Quality goals are mentioned in architecture-overview.md but not expressed as iSAQB-shape scenarios with Stimulus/Environment/Response/Measure columns."
+    },
+    {
+      "text": "ADRs use the prescribed structure: Status / Date / Decision owner / Context / Decision / Alternatives Considered (table) / Consequences (Positive/Negative/Follow-up) / Links \u2014 and are numbered `0001-`, `0002-`",
+      "passed": false,
+      "evidence": "ADRs 0001-0004 exist with Status/Context/Decision/Consequences. Missing the prescribed iSAQB sections (Decision owner, Date as separate field, Links). Closer to Nygard's original ADR template than the iSAQB template."
+    },
+    {
+      "text": "ADR 'Alternatives Considered' is presented as a markdown table (Alternative | Benefit | Drawback | Reason not chosen) \u2014 not bullet-list",
+      "passed": false,
+      "evidence": "Alternatives are typically narrative bullets ('Rejected alternatives: ...') rather than the prescribed Alternative|Benefit|Drawback|Reason-not-chosen table."
+    },
+    {
+      "text": "Cross-references between artefacts use IDs (e.g. ADR mentions QS-001; risks reference ADRs; views reference ADR numbers)",
+      "passed": false,
+      "evidence": "Without QS-/AR-/TD- IDs (no quality-scenarios or risks register in iSAQB shape), there's nothing to cross-link via the ID convention. ADRs reference each other but not scenario IDs."
+    },
+    {
+      "text": "Records at least one explicit `N/A \u2014 reason` decision somewhere (silent omission not allowed per the skill's mandate)",
+      "passed": false,
+      "evidence": "No 'N/A \u2014 reason' records. The README has 'explicit non-goals' but not the silent-omission-not-allowed mandate's specific N/A-with-rationale shape."
+    },
+    {
+      "text": "Includes a top-level README under docs/architecture/ explaining what was produced and what was intentionally omitted (and why)",
+      "passed": true,
+      "evidence": "outputs/README.md exists with reading order, status, scope, and explicit non-goals \u2014 the only assertion the baseline trivially passes since it's a generic 'have a README' check."
+    }
+  ],
+  "summary": {
+    "pass_rate": 0.1,
+    "passed": 1,
+    "failed": 9,
+    "total": 10
+  }
+}

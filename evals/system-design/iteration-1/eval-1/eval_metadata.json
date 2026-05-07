@@ -1,0 +1,15 @@
+{
+  "eval_id": 1,
+  "eval_name": "should-we-use-redis",
+  "prompt": "We have a Postgres database serving a customer-facing API. Our hottest endpoint is `GET /products/{id}` — pulls a product row by primary key, ~95% of total read traffic, ~5K req/s peak. p99 from Postgres is ~80 ms. We want to bring it down to < 10 ms p99. Should we put Redis in front, or is there a simpler answer? Be specific. Don't write a full design doc — answer the question.",
+  "assertions": [
+    {"text": "Quotes the skill's read-scaling escalation ladder in the canonical order ('index → denormalize → replicas → cache → CDN', or close variant) — not just 'add a cache'", "evidence_paths": ["**/*.md"]},
+    {"text": "Calls out the specific anti-pattern from the skill: 'caches/queues/shards added without a measured bottleneck' (or 'caching without identifying hot paths') by phrase", "evidence_paths": ["**/*.md"]},
+    {"text": "Cites the specific '50× speedup' / 'Postgres ~50ms vs Redis ~1ms' number from the skill's `reference/numbers-to-know.md`", "evidence_paths": ["**/*.md"]},
+    {"text": "Names 'single-flight' as the cache-stampede mitigation (the skill's specific term) — not just generic 'request coalescing'", "evidence_paths": ["**/*.md"]},
+    {"text": "Names 'TTL with jitter' as a specific stampede-prevention mechanism", "evidence_paths": ["**/*.md"]},
+    {"text": "Provides a concrete diagnostic order before recommending a cache (profile the 80ms breakdown, fix connection pool / PgBouncer, check buffer cache, EXPLAIN ANALYZE) — embodying 'measure before adding infrastructure'", "evidence_paths": ["**/*.md"]},
+    {"text": "If Redis is recommended, names cache-aside specifically with concrete key shape (e.g. `product:v1:{id}`), TTL with jitter, invalidate-on-write strategy", "evidence_paths": ["**/*.md"]},
+    {"text": "Total response is concise (single file, ≤ ~200 lines) — proportional to the narrowness of the question", "evidence_paths": ["./"]}
+  ]
+}

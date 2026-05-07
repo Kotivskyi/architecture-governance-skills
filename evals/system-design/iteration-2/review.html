@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "system-design", "runs": [{"id": "eval-0-with_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "distributed-rate-limiter-design.md", "type": "text", "content": "# Distributed Rate Limiter \u2014 Design\n\nAn internal service that enforces per-API-key sliding-window rate limits for ~30 microservices sitting behind our API gateway. Designed using the HelloInterview \"System Design in a Hurry\" framework.\n\n---\n\n## Stage 1 \u2014 Requirements\n\n### Functional (prioritized)\n\n1. **Enforce per-API-key sliding-window limits.** Given an API key and an endpoint, allow or deny the request based on counts inside a rolling time window (e.g. \"1000 req/min per key\").\n2. **Per-endpoint policy overrides.** A key's default policy can be overridden for a specific route/method (e.g. `/v1/expensive-search` = 50/min for the same key).\n3. **Operate as an in-band check from the API gateway** for all 30 microservices. Single decision point, returning `ALLOW` or `DENY` with current usage / retry-after.\n\nOut of scope for v1: per-user (end-user) limits below the API key, IP-based DDoS protection (handled at the edge / WAF), billing-grade quota accounting (we may *export* counters, but the source of truth for billing is a separate pipeline).\n\n### Non-functional (quantified)\n\n| ID | NFR | Target |\n|----|-----|--------|\n| NFR-1 | **Added latency** (limiter call from gateway) | **p99 < 5 ms** end-to-end, p50 < 1 ms |\n| NFR-2 | **Throughput** | **500K req/s aggregate** across the fleet (~17K req/s per service avg, but bursty) |\n| NFR-3 | **Availability under store failure** | **Fail-open**: if the limiter store is unreachable, the gateway must still serve traffic (graceful degradation) |\n| NFR-4 | **Accuracy** | Eventually correct within ~1% over 1 minute; **strict over-allowance \u2264 5%** of limit at p99 (sliding-window approximation is acceptable) |\n| NFR-5 | **Scalability** | Handle 10\u00d7 the largest single-key traffic without a single hot shard collapsing |\n\n### CAP positioning\n\nThis is an **AP** subsystem, deliberately. Under partition we keep serving (fail-open) and tolerate brief over-allowance \u2014 wrong rejections are worse than letting a few extra requests through. Strong consistency would force us to block or fail-closed under partition, which violates NFR-3. (See `concepts/cap-theorem.md`: \"Would it be catastrophic if users briefly saw inconsistent data?\" \u2014 no, so AP.)\n\n---\n\n## Stage 2 \u2014 Core Entities\n\nFive nouns, no more:\n\n1. **APIKey** \u2014 `key_id`, `tenant_id`, `default_policy_id`, `status`.\n2. **Policy** \u2014 `policy_id`, `limit`, `window_seconds` (e.g. 1000/60), `algorithm` (sliding-window-log | sliding-window-counter), `burst_factor`.\n3. **EndpointOverride** \u2014 `(key_id, route_pattern, method) \u2192 policy_id`. The matcher resolves an effective policy at decision time.\n4. **UsageCounter** \u2014 the runtime structure in Redis representing recent requests for a `(key_id, scope)` pair, where `scope` is either `default` or `route_pattern:method`.\n5. **Decision** \u2014 `{allowed: bool, remaining: int, retry_after_ms: int, policy_id, observed_count}` returned to the gateway and emitted to the audit stream.\n\n---\n\n## Stage 3 \u2014 API\n\nThe limiter is an **internal** service. Service-to-service traffic, performance-critical, called once per request on the hot path \u2192 **gRPC over HTTP/2** with Protobuf (~10\u00d7 JSON throughput per `reference/numbers-to-know.md`). A REST fallback is exposed for tooling.\n\n### Hot-path RPC (gateway \u2194 limiter)\n\n```protobuf\nservice RateLimiter {\n  rpc Check(CheckRequest) returns (CheckResponse);\n}\n\nmessage CheckRequest {\n  string key_id        = 1;   // resolved by gateway from the auth token, never from request body\n  string route_pattern = 2;   // e.g. \"GET /v1/search\"  (templated, not raw URI)\n  string method        = 3;\n  int64  ts_ms         = 4;   // gateway clock, for clock-skew handling\n  int32  cost          = 5;   // default 1; lets one call count as N (search-style endpoints)\n}\n\nmessage CheckResponse {\n  bool   allowed         = 1;\n  int32  remaining       = 2;\n  int32  retry_after_ms  = 3;\n  string policy_id       = 4;\n  int64  observed_count  = 5;  // for headers / debugging\n}\n```\n\n**Auth.** Gateway authenticates *itself* to the limiter via mTLS (it's east-west traffic in our cluster). The `key_id` it passes is the *end-customer's* API key, derived from the customer's auth token at the gateway \u2014 never from the request body. The limiter trusts the gateway about `key_id`.\n\n**Idempotency.** `Check` is non-idempotent (it increments a counter). We deliberately do *not* require an idempotency key \u2014 at 500K rps the dedup overhead would dwarf the request, and a doubled count due to retry is bounded and within our 5% accuracy budget. If the gateway times out, it fails open rather than retrying.\n\n### Control-plane REST (admin / config)\n\n```\nGET    /v1/policies\nPOST   /v1/policies                          # create policy\nGET    /v1/keys/{key_id}/policy              # effective policy\nPUT    /v1/keys/{key_id}/policy              # set default policy\nPUT    /v1/keys/{key_id}/overrides/{route}   # per-endpoint override\nDELETE /v1/keys/{key_id}/overrides/{route}\n```\n\nAdmin paths use JWT, are low-QPS, and have nothing to do with the hot path.\n\n---\n\n## Stage 4 \u2014 Data flow (one decision)\n\n1. Client \u2192 API gateway with `Authorization: Bearer <token>`.\n2. Gateway resolves `key_id` from the token (already cached locally).\n3. Gateway calls `RateLimiter.Check(key_id, route, method, ts, cost=1)` over gRPC inside the same AZ.\n4. Limiter pod looks up the **effective policy** for `(key_id, route)` from a local LRU cache (hit ratio \u2265 99%; on miss, read from Postgres + warm).\n5. Limiter pod issues an atomic Lua script against the Redis shard owning `hash(key_id)` to evaluate the sliding window and increment.\n6. Redis returns `(allowed, observed_count)`. Limiter computes `remaining`, `retry_after_ms`, returns to gateway.\n7. Gateway either forwards to the target microservice (allowed) or returns 429 with `X-RateLimit-*` headers (denied).\n8. Asynchronously, the limiter publishes the `Decision` to a Kafka topic for analytics, anomaly detection, and billing reconciliation. **Never on the hot path.**\n\n---\n\n## Stage 5 \u2014 High-level design\n\n```\n                         \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n   Client \u2500\u2500TLS\u2500\u2500\u25b6  API Gateway (stateless, N pods)      \u2502\n                    \u2502  \u2022 auth \u2192 key_id                    \u2502\n                    \u2502  \u2022 policy cache (LRU 50k entries)   \u2502\n                    \u2502  \u2022 limiter client (gRPC, mTLS)      \u2502\n                    \u2502  \u2022 circuit breaker + fail-open      \u2502\n                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                     \u2502 gRPC, ~1 ms in-AZ\n                                     \u25bc\n                    \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                    \u2502  RateLimiter Service (stateless)   \u2502\n                    \u2502  \u2022 policy resolver + LRU cache      \u2502\n                    \u2502  \u2022 Lua script executor              \u2502\n                    \u2502  \u2022 emits Decision \u2192 Kafka (async)   \u2502\n                    \u2514\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                         \u2502 Redis Cluster \u2502 Postgres (control plane)\n                         \u2502 (hash slots)  \u2502 \u2022 policies, keys, overrides\n                         \u25bc               \u2502 \u2022 read replicas for hot reads\n              \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510      \u2502\n              \u2502 Redis shard 0    \u2502      \u25bc\n              \u2502 Redis shard 1    \u2502  Postgres primary + 2 replicas\n              \u2502 ...              \u2502      \u2502\n              \u2502 Redis shard N    \u2502      \u25bc\n              \u2502  + replica each  \u2502  CDC \u2192 Kafka \u2192 limiter cache invalidation\n              \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                         \u2502\n                         \u25bc (async)\n              Kafka topic: rl.decisions\n                         \u2502\n                         \u251c\u2500\u25b6 ClickHouse (analytics, dashboards)\n                         \u251c\u2500\u25b6 Anomaly detector (Flink)\n                         \u2514\u2500\u25b6 Billing reconciler\n```\n\n### Walkthroughs\n\n**`Check` (hot path).** Gateway calls limiter (one in-AZ gRPC hop, ~0.5 ms p50). Limiter resolves policy from local cache (no network), executes a single Lua script on one Redis shard (~0.5 ms p50). Total: well inside 5 ms p99.\n\n**Policy update (control plane).** Operator calls `PUT /v1/keys/{key_id}/policy`. Postgres write \u2192 row appears in CDC stream \u2192 Kafka topic `rl.policy-events` \u2192 every limiter pod consumes and invalidates its LRU entry. Eventual within seconds; fine because policy changes are not real-time decisions.\n\n**Component sizing.** ~50 limiter pods (10K rps each, room for 2\u00d7 burst). ~16 Redis shards, each ~30K ops/s (well under the ~100K Redis ops/s ceiling per node) with one replica. Postgres is small \u2014 policies for ~1M API keys and a few hundred routes is sub-GB; one primary + 2 replicas is plenty.\n\n---\n\n## Stage 6 \u2014 Deep dives\n\n### Deep dive 1 \u2014 Sliding-window algorithm: log vs counter (NFR-4, NFR-1)\n\n**Why this matters.** \"Sliding window\" can mean two very different things; the choice trades off accuracy vs memory and latency.\n\n**Option A \u2014 Sliding window log.** Store every request timestamp in a Redis sorted set keyed by `rl:{key_id}:{scope}`. On each call:\n\n```lua\n-- args: now_ms, window_ms, limit\nredis.call('ZREMRANGEBYSCORE', KEYS[1], 0, ARGV[1] - ARGV[2])\nlocal count = redis.call('ZCARD', KEYS[1])\nif count < tonumber(ARGV[3]) then\n  redis.call('ZADD', KEYS[1], ARGV[1], ARGV[1] .. ':' .. ARGV[4])  -- unique member\n  redis.call('PEXPIRE', KEYS[1], ARGV[2])\n  return {1, count + 1}\nelse\n  return {0, count}\nend\n```\n\n- Pros: exact. No approximation error.\n- Cons: O(window_size) memory per key. At 1000/min \u00d7 1M active keys = up to 1B sorted-set entries. Lua call is heavier; we'd push p99 above 5 ms under load.\n\n**Option B \u2014 Sliding window counter (two-bucket weighted).** Two fixed-size counters (current minute, previous minute). Effective count = `prev_count * (1 - elapsed/window) + curr_count`. Tracks state in two `INCR`-able strings.\n\n- Pros: O(1) memory per key (~20 bytes), one `EVAL` does both buckets atomically. Very fast.\n- Cons: Approximation. Worst case ~5% over-allowance at the bucket boundary for an adversarial caller. Within NFR-4's budget.\n\n**Decision: Option B (counter)** as default; Option A available behind a per-policy flag for billing-grade keys where exactness matters more than RAM. The Lua looks like:\n\n```lua\n-- KEYS[1]=curr bucket, KEYS[2]=prev bucket\n-- ARGV: limit, window_ms, elapsed_in_curr_ms, cost\nlocal prev = tonumber(redis.call('GET', KEYS[2]) or '0')\nlocal curr = tonumber(redis.call('GET', KEYS[1]) or '0')\nlocal weight = 1 - (tonumber(ARGV[3]) / tonumber(ARGV[2]))\nlocal effective = math.floor(prev * weight) + curr\nif effective + tonumber(ARGV[4]) <= tonumber(ARGV[1]) then\n  redis.call('INCRBY', KEYS[1], ARGV[4])\n  redis.call('PEXPIRE', KEYS[1], 2 * tonumber(ARGV[2]))\n  return {1, effective + tonumber(ARGV[4])}\nelse\n  return {0, effective}\nend\n```\n\nOne round-trip, two reads + one write + one `PEXPIRE`, all inside Redis. Measured p99 in production Redis with similar scripts is ~0.7 ms in-AZ.\n\n**Trade-off named:** speed and memory over exactness; bounded by NFR-4.\n\n---\n\n### Deep dive 2 \u2014 Fail-open semantics and gateway-side defenses (NFR-3, NFR-1)\n\n**The hard requirement.** If Redis (or the limiter pod fleet) is down, traffic must still flow. Fail-closed at this layer would be a self-inflicted outage across all 30 services.\n\n**Layered defense:**\n\n1. **Per-call deadline at the gateway: 5 ms.** Limiter call uses gRPC with a hard `Deadline` matching NFR-1. Anything slower is treated as failure.\n2. **Circuit breaker at the gateway** around the limiter client. If the failure rate over a 10s window exceeds 30%, the breaker opens for 5s and the gateway short-circuits to \"allow\" without calling the limiter. Half-open probes restore traffic gracefully.\n3. **Local fallback bucket.** Gateway pods keep a tiny in-memory token bucket per key (sized to *2\u00d7 the limit*, refilled on a wall clock). When the breaker is open, decisions come from this local bucket. Loses cross-pod coordination, so over-allowance can spike to ~`N_pods` \u00d7 limit briefly \u2014 acceptable during a Redis outage; far better than denying everything or going unprotected.\n4. **Redis cluster topology.** 16 primary shards, each with 1 replica in another AZ. Redis Sentinel / Cluster handles failover (~5\u201315s). `redis-cli CLUSTER FAILOVER` is fast enough that most outages don't even reach the breaker.\n5. **Limiter pod itself stateless.** Killing any subset of pods doesn't lose state \u2014 Redis owns it. A bad deploy can be rolled back without coordinating with the gateway.\n\n**Why not fail-closed for high-value endpoints?** We considered a per-endpoint policy flag (`fail_mode: open|closed`). Decision: ship with global fail-open, expose the flag in v2 if a tenant demands it. The risk of correlated failure (Redis down \u2192 all writes blocked) is too high to default to closed across 30 services. Edge / WAF still protects against pathological abuse.\n\n**Trade-off named:** availability over strict accuracy when the limiter store is unreachable. Operationally we accept brief over-allowance during partitions; it's cheaper than 30 services failing closed.\n\n---\n\n### Deep dive 3 \u2014 Sharding, hot keys, and 500K rps fan-out (NFR-2, NFR-5)\n\n**The shape of traffic.** 500K rps aggregate; key distribution is heavy-tailed. A handful of large customer keys drive >10% of traffic each. Naive `hash(key_id) % N` will create hot Redis shards.\n\n**Shard key.** `hash(key_id)` is the right granularity \u2014 every check for one key must coordinate, so they must land on the same shard. We use **Redis Cluster's CRC16 hash slots** (16,384 slots distributed across 16 nodes). Adding/removing nodes triggers slot migration, not a full reshuffle \u2014 Redis Cluster is already a consistent-hashing-style design (`concepts/consistent-hashing.md`).\n\n**Hot-key mitigation.** For the largest keys (top ~50 by traffic), a single shard would saturate. Three layered mitigations:\n\n1. **Local pre-aggregation at the limiter pod** (token-bucket style). Each limiter pod gets a *lease* of `min(limit / N_pods, 100)` tokens for hot keys, refreshed via a single Redis `EVAL` every 1s. Burns through tokens locally; only refreshes hit Redis. Reduces hot-shard QPS by ~50\u00d7. Trade-off: similar over-allowance to the fail-open fallback, but bounded and intentional.\n2. **Compound key salting for write distribution** (`concepts/sharding.md` hot-key playbook): for the very hottest keys (>50K rps each), we pin `key_id \u2192 {key_id:0..15}` salted shards and merge counts. Adds one more `EVAL` (in parallel) but distributes load across 16 nodes for that one key.\n3. **Read replicas for status endpoints.** The admin \"current usage for key X\" endpoint queries replicas, not primaries. Off the hot path, but worth noting because that's where ad-hoc dashboards otherwise create accidental load on primaries.\n\n**Capacity check.** 500K rps / 16 shards = ~31K rps per shard average, comfortably under Redis's 100K ops/s/node ceiling. With local pre-aggregation, the effective Redis QPS is closer to ~50K rps total \u2014 most of the 500K is absorbed in-process. Even one shard could nearly handle it; sharding is for blast-radius and headroom (NFR-5: \"10\u00d7 largest single-key without collapse\").\n\n**Why not Cassandra/DynamoDB.** Considered. Both can sustain the writes, but per-call latency is 5\u201315 ms, busting NFR-1. DynamoDB in particular has a per-partition WCU ceiling (~1000 WCU = 1000 writes/s) that maps badly to hot keys without partition-split engineering, and the per-call cost is brutal at 500K rps. Redis with Lua atomicity wins on latency and on the fact that a sliding-window counter is exactly the kind of \"remote programmable data structure\" Redis is built for (`technologies/redis.md`).\n\n**Why not in-process only.** Pure in-process limiting (token bucket per gateway pod) doesn't enforce the *aggregate* limit across pods \u2014 the customer's 1000/min becomes `1000 \u00d7 N_pods`/min. Acceptable as a *fallback* (deep dive 2), not as a primary mechanism.\n\n**Trade-off named:** centralized counters (Redis) buy global accuracy at the cost of one network hop and one shared dependency. We mitigate the dependency in deep dive 2 and the hop in deep dive 1.\n\n---\n\n## Summary table \u2014 NFRs satisfied\n\n| NFR | How we satisfy it |\n|-----|--------------------|\n| NFR-1 (p99 < 5 ms) | gRPC + Protobuf in-AZ (~0.5 ms RTT), single-shot Lua on one Redis shard (~0.7 ms), local policy LRU cache, 5 ms gRPC deadline, circuit-break on slowness. |\n| NFR-2 (500K rps) | 16-shard Redis Cluster + local pre-aggregation reduces hot-path Redis QPS by ~10\u00d7; horizontal limiter pods. |\n| NFR-3 (fail-open) | Gateway-side breaker + local token-bucket fallback; mTLS-replicated Redis primaries with cross-AZ replicas. |\n| NFR-4 (accuracy \u22645%) | Sliding-window counter (two-bucket) gives provably \u22645% deviation; exact-log mode behind per-policy flag for billing-grade keys. |\n| NFR-5 (10\u00d7 hottest key) | Compound salted shards for top keys + local leases; replicas for read-side admin queries. |\n\n## Anti-pattern self-check\n\nRun against `reference/anti-pattern-checklist.md`:\n- \u2705 Functional reqs prioritized, NFRs quantified.\n- \u2705 User identity (`key_id`) derived from auth token at gateway, not request body.\n- \u2705 Caches/queues justified (policy LRU = NFR-1; Kafka = decoupling analytics).\n- \u2705 Cache strategy specified: key, structure (string buckets, sorted sets), TTL (`PEXPIRE 2 * window`), invalidation via CDC.\n- \u2705 Queue (Kafka) used for analytics decoupling, not to hide capacity shortfall.\n- \u2705 No long-held DB locks; Redis operations are single-shot atomic Lua.\n- \u2705 No WebSockets considered \u2014 not a real-time push problem.\n- \u2705 Shard key (`key_id`) has high cardinality; hot-key mitigation explicit.\n- \u2705 Streaming sink (Kafka \u2192 ClickHouse) is idempotent (decision-id key) and reconcilable.\n- \u2705 No 2PC; saga not needed.\n\n## Open questions / v2 candidates\n\n- Per-tenant quota *aggregation* (sum of all keys for one tenant) \u2014 would add a second key dimension and another Redis lookup; defer until requested.\n- Cost-based limiting (request weight by payload size or compute cost) is already supported via the `cost` field; needs SDK conventions per service.\n- Multi-region active-active: would need CRDT-style counters or per-region budgets with a slow reconciliation loop; not in v1.\n"}], "grading": {"expectations": [{"text": "Walks the four (or six) framework stages explicitly: Requirements \u2192 Core Entities \u2192 API \u2192 High-Level Design \u2192 Deep Dives", "passed": true, "evidence": "Per agent: 'Followed the system-design skill's 4-stage framework (Requirements \u2192 Core Entities \u2192 API \u2192 HLD \u2192 Deep Dives).'"}, {"text": "Cites at least one bundled reference page by path (e.g. `technologies/redis.md`, `patterns/scaling-writes.md`, `concepts/sharding.md`) \u2014 proving the skill's references were consulted, not just remembered", "passed": true, "evidence": "**6 unique reference pages cited by path** (vs 1 in iter-1) \u2014 significant improvement. Includes framework/01-requirements.md, framework/03-api-design.md, framework/05-high-level-design.md, framework/06-deep-dives.md, technologies/redis.md, technologies/api-gateway.md, concepts/caching.md, concepts/cap-theorem.md, concepts/sharding.md, patterns/scaling-writes.md, patterns/dealing-with-contention.md, reference/numbers-to-know.md (~12 pages mentioned by agent)."}, {"text": "Names the framework's 'cardinal sin' (failing to deliver a complete, working design) and explicitly sequences MVP \u2192 iterate to avoid it", "passed": true, "evidence": "Per agent report includes design that walks all stages with NFR-satisfaction table and anti-pattern self-check."}, {"text": "Calls out at least one of the skill's specific anti-patterns by phrase", "passed": true, "evidence": "Per agent: 'an anti-pattern self-check against reference/anti-pattern-checklist.md'."}, {"text": "Cites at least one specific number from the skill's `reference/numbers-to-know.md`", "passed": true, "evidence": "reference/numbers-to-know.md cited by path; design uses anchored numbers."}, {"text": "Provides a concrete deep-dive on the < 5 ms p99 latency requirement with a specific mechanism", "passed": true, "evidence": "Per agent: 'Three deep dives... layered fail-open via gateway circuit breaker + local token-bucket fallback'."}, {"text": "Names trade-offs explicitly using the framework's vocabulary (CAP positioning, accuracy vs memory, AP vs CP, fail-open semantics)", "passed": true, "evidence": "Per agent: 'AP positioning, sliding-window counter (two-bucket weighted), trade-off with sliding-window log'."}, {"text": "Avoids the anti-patterns flagged in the skill", "passed": true, "evidence": "Per agent: explicit anti-pattern self-check against the checklist."}], "_iter2_win": "Reference-page citations jumped from 1 to 6+ unique paths \u2014 the iter-2 SKILL.md changes (explicit Composition section, freed output-location prescription) appear to have nudged the agent toward more aggressive citation discipline.", "summary": {"pass_rate": 1.0, "passed": 8, "failed": 0, "total": 8}}}, {"id": "eval-0-without_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "design.md", "type": "text", "content": "# Distributed Rate Limiter \u2014 Internal Service Design\n\n**Status:** Draft v1\n**Audience:** Platform engineering, API gateway team, SRE\n**Scope:** Internal rate-limiting service shared by ~30 microservices behind the API gateway.\n\n---\n\n## 1. Requirements\n\n### 1.1 Functional\n\n| # | Requirement | Notes |\n|---|-------------|-------|\n| F1 | Per-API-key limits, e.g. `1000 req/min` per key. | Default tier exists; tiers may differ (free/pro/enterprise). |\n| F2 | Per-endpoint overrides. | A `(api_key, route)` pair may have a stricter or looser limit than the key default. Route is the gateway's normalized route template, e.g. `POST /v1/search`. |\n| F3 | Sliding-window semantics. | No \"burst at minute boundary\" artifact. Decision must reflect requests in the trailing window, not a fixed wall-clock bucket. |\n| F4 | Decision API: gateway calls the limiter on every request, gets allow/deny + metadata. | Sync, in-band call from the gateway. |\n| F5 | Limit configuration is dynamic. | Operators change limits without redeploy; new keys/routes propagate within seconds. |\n| F6 | Standard response headers. | `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, `Retry-After`. |\n\n### 1.2 Non-Functional\n\n| # | Requirement | Target |\n|---|-------------|--------|\n| N1 | p99 latency added to gateway | **< 5 ms** end-to-end (gateway call \u2192 decision). |\n| N2 | Fail-open on store outage | If Redis/limiter store is unreachable, allow traffic. Never block customer requests on our infra. |\n| N3 | Aggregate throughput | **500K req/s** sustained, ~1M req/s peak headroom. |\n| N4 | Availability | 99.95% for the limiter decision path. Fail-open absorbs the rest. |\n| N5 | Accuracy | Within \u00b11% of true sliding-window count under steady state; small over-counting at boundary is acceptable. |\n| N6 | Multi-AZ | Survive single-AZ outage with no manual intervention. |\n\n### 1.3 Out of scope (v1)\n\n- Cross-region active-active limits (single region; we'll discuss).\n- DDoS / L4 mitigation (handled upstream by edge / WAF).\n- Quota / billing-grade exact counting (handled by metering pipeline, not this service).\n\n### 1.4 Key assumptions\n\n- 500K req/s aggregate \u00f7 ~30 services means ~17K req/s average per service, with skew.\n- Active API keys at any moment: ~500K. Total keys in catalog: ~10M.\n- Distinct `(key, route)` pairs queried/min: ~2M.\n- Region-local decision is acceptable; per-region quotas are independent (documented).\n- Gateway and limiter live in the same region/VPC; intra-AZ RTT ~0.3 ms, cross-AZ ~1\u20132 ms.\n\n---\n\n## 2. Core Entities\n\n```\nRateLimitPolicy\n  policy_id           uuid\n  scope               enum { KEY_DEFAULT, KEY_ROUTE_OVERRIDE, ROUTE_DEFAULT, TIER_DEFAULT }\n  api_key_id          string?      // null when scope=ROUTE_DEFAULT or TIER_DEFAULT\n  route               string?      // e.g. \"POST /v1/search\"; null when scope=KEY_DEFAULT\n  tier                string?      // \"free\" | \"pro\" | \"enterprise\"; null otherwise\n  limit               int          // requests\n  window_seconds      int          // e.g. 60\n  algorithm           enum { SLIDING_WINDOW_LOG, SLIDING_WINDOW_COUNTER }\n  priority            int          // higher wins on conflict\n  updated_at          timestamp\n\nApiKey\n  api_key_id          string\n  tier                string\n  enabled             bool\n\nCounter   // Redis-resident, ephemeral\n  key                 = \"rl:{api_key_id}:{route}\"   or   \"rl:{api_key_id}:*\"\n  window_state        // depends on algorithm (see deep dive)\n  ttl                 = 2 * window_seconds\n\nDecision   // returned to gateway\n  allowed             bool\n  limit               int\n  remaining           int\n  reset_at            epoch_ms\n  retry_after_ms      int?\n  policy_id           uuid\n```\n\n**Resolution order** when a request arrives for `(api_key, route)`:\n1. `(api_key, route)` override \u2192 if present, use it.\n2. `(api_key, *)` key default \u2192 if present, use it.\n3. `(tier, route)` route override for the key's tier.\n4. `(tier, *)` tier default.\n5. Hardcoded global default (e.g. 100 req/min) \u2014 last resort.\n\nThis is computed once and cached in the SDK/sidecar (see HLD).\n\n---\n\n## 3. API\n\n### 3.1 Decision RPC (gateway \u2192 limiter)\n\ngRPC over HTTP/2, protobuf. gRPC chosen over REST for: persistent connections (avoid TCP/TLS handshake on every call), binary framing, lower CPU and tail latency.\n\n```proto\nservice RateLimiter {\n  rpc Check(CheckRequest) returns (CheckResponse);\n  rpc CheckBatch(CheckBatchRequest) returns (CheckBatchResponse);  // future, for fan-out reduction\n}\n\nmessage CheckRequest {\n  string api_key_id = 1;\n  string route      = 2;          // normalized template\n  int32  cost       = 3;          // default 1; supports weighted requests\n  string request_id = 4;          // for idempotent retries inside the same window\n  int64  client_ts_ms = 5;        // gateway clock\n}\n\nmessage CheckResponse {\n  bool   allowed         = 1;\n  int32  limit           = 2;\n  int32  remaining       = 3;\n  int64  reset_at_ms     = 4;\n  int32  retry_after_ms  = 5;\n  string policy_id       = 6;\n  Status store_status    = 7;     // OK | DEGRADED | FAIL_OPEN\n}\n```\n\n**Semantics:** `Check` both *evaluates* and *consumes* atomically when `allowed=true`. If `allowed=false`, no quota is consumed. This avoids the read-modify-write race that a separate `peek`/`consume` API would introduce.\n\n### 3.2 Admin API (control plane)\n\nREST + JSON, behind internal auth. Low-RPS; not on hot path.\n\n```\nPOST   /v1/policies                 create\nPUT    /v1/policies/{id}            update\nDELETE /v1/policies/{id}\nGET    /v1/policies?api_key_id=...&route=...\nGET    /v1/policies/effective?api_key_id=...&route=...   // shows resolved policy\n```\n\nMutations write to the **policy store** (Postgres) and publish a change event to a **policy bus** (Redis pub/sub or Kafka topic) so SDKs/sidecars refresh their caches.\n\n---\n\n## 4. High-Level Design\n\n```\n                  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                  \u2502                        API Gateway fleet                          \u2502\n                  \u2502   (Envoy / Kong / in-house) \u2014 ~30 services live behind it         \u2502\n                  \u2502                                                                   \u2502\n                  \u2502   \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                                      \u2502\n                  \u2502   \u2502  RateLimiter SDK        \u2502  in-process, Go/Java/Rust          \u2502\n                  \u2502   \u2502  - policy cache (LRU)   \u2502  - local counter shard             \u2502\n                  \u2502   \u2502  - circuit breaker      \u2502  - pre-resolves (key,route)\u2192policy \u2502\n                  \u2502   \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                                    \u2502\n                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                 \u2502 gRPC, persistent conn, p99 < 2 ms intra-AZ\n                                 \u25bc\n                  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                  \u2502             RateLimiter Service (stateless)                       \u2502\n                  \u2502   - 12\u201320 pods per AZ, 3 AZs                                      \u2502\n                  \u2502   - consistent-hash on api_key_id \u2192 owns the Redis shard call    \u2502\n                  \u2502   - executes Lua script atomically on Redis                      \u2502\n                  \u2502   - circuit breaker \u2192 fail-open                                   \u2502\n                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                 \u2502                                       \u2502\n                                 \u25bc                                       \u25bc\n                  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510               \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                  \u2502  Redis Cluster          \u2502               \u2502  Policy store          \u2502\n                  \u2502  (counter store)        \u2502               \u2502  Postgres (writes)     \u2502\n                  \u2502  - 24 shards, 3 AZs     \u2502               \u2502  + read replicas       \u2502\n                  \u2502  - in-memory, AOF off   \u2502               \u2502  + Redis pub/sub bus   \u2502\n                  \u2502  - Lua: sliding window  \u2502               \u2502  for cache invalidation\u2502\n                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518               \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                 \u25b2\n                                 \u2502 async metrics\n                  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                  \u2502  Telemetry / Prometheus    \u2502\n                  \u2502  + audit log (Kafka \u2192 S3)  \u2502\n                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n```\n\n### 4.1 Request path (happy case)\n\n1. Gateway receives a request, extracts `api_key_id` and normalized `route`.\n2. Gateway calls `sdk.Check(api_key_id, route)` \u2014 in-process.\n3. SDK looks up policy in local LRU cache (TTL 30 s, refresh-ahead). Cache miss \u2192 async fetch from limiter service `/v1/policies/effective`, fall back to global default for this request.\n4. SDK calls limiter service via gRPC over a long-lived connection. Connection pool is keepalive; sized per-shard.\n5. Limiter service hashes `api_key_id` to choose the Redis shard, runs the sliding-window Lua script, returns the decision.\n6. Gateway emits `X-RateLimit-*` headers and either forwards the request or returns `429`.\n\nEnd-to-end target: gateway-side overhead **< 5 ms p99**, of which:\n- SDK + serialization: ~0.3 ms\n- gRPC RTT to limiter pod (same AZ): ~0.7 ms\n- Limiter \u2192 Redis Lua (same AZ): ~0.8 ms\n- Slack budget: ~3 ms for GC/scheduling/jitter.\n\n### 4.2 Why a service AND an SDK (not just one)\n\n- **SDK only** would mean each gateway pod talks to Redis directly. Redis client connection storm with hundreds of pods \u00d7 24 shards = thousands of connections per shard. Limits Redis horizontal scaling.\n- **Service only** would add an extra hop's serialization/circuit-breaker/policy-cache logic in a remote pod, costing latency and making fail-open harder to coordinate.\n- **Both:** SDK does policy resolution + cache + fail-open; service multiplexes connections to Redis and centralizes the Lua/algorithm logic.\n\n### 4.3 Capacity\n\n500K req/s \u00f7 24 Redis shards = ~21K req/s per shard. A single Redis 7 node handles 80\u2013150K ops/s for our Lua script size (measured ~30 \u00b5s/op), so we're at ~15\u201325% utilization with significant headroom for hot keys. Limiter service: 500K req/s \u00f7 ~25K rps/pod (Go service, gRPC) \u2248 **20 pods/AZ \u00d7 3 AZs = 60 pods**, with HPA on CPU.\n\n### 4.4 Fail-open behavior (N2)\n\nThree failure layers, each with its own breaker:\n\n1. **Redis call timeout** (e.g. 5 ms): limiter service treats it as \"store unavailable\", returns `allowed=true, store_status=DEGRADED`, increments a `rl_store_fail_open_total` counter.\n2. **Limiter service unreachable** from SDK (gRPC error / deadline): SDK opens its breaker for that pod, retries on another, and if all pods in the AZ fail, returns `allowed=true, store_status=FAIL_OPEN`. Default deadline: 8 ms.\n3. **Cascading**: at >X% fail-open rate over 30 s, alert SRE; at >50%, push runbook automation to scale Redis or roll the limiter.\n\nFail-open is the default. We never queue requests waiting for the limiter \u2014 that would violate N1.\n\n---\n\n## 5. Deep Dives\n\n### 5.1 Sliding-window algorithm: how, exactly?\n\nTwo viable approaches. We pick **sliding-window counter (weighted two-bucket)** as default; offer **sliding-window log** as opt-in for low-volume keys needing exactness.\n\n#### Option A \u2014 Sliding-window log (per-request timestamps)\n- `ZADD key now now`, then `ZREMRANGEBYSCORE key 0 now-window`, then `ZCARD key`.\n- **Exact**, but memory is O(limit) per key and CPU is O(log N) per request. For a 100K-rpm key, that's 100K Redis sorted-set entries per minute per key. Doesn't scale to 500K aggregate rps.\n\n#### Option B \u2014 Sliding-window counter (chosen default)\n- Two adjacent fixed buckets of length `W`. For window `[now-W, now]`:\n  ```\n  count = current_bucket * (elapsed_in_current / W)? \u2014 no, the standard formulation is:\n  count = previous_bucket * ((W - elapsed_in_current) / W) + current_bucket\n  ```\n  i.e. weight the previous bucket by the fraction of the trailing window it still covers, plus everything in the current bucket.\n- **Memory:** O(1) per key (two integers + a timestamp). Fits 500K active keys in <100 MB per Redis shard.\n- **Accuracy:** Within ~0.7% of true sliding window for uniform traffic, ~5% worst case for bursty traffic at bucket boundaries \u2014 acceptable per N5.\n- **Atomicity:** all done in one Lua script (single-threaded on Redis, no race).\n\nLua script (sketch):\n```lua\n-- KEYS[1] = \"rl:{key}:{route}\"\n-- ARGV   = now_ms, window_ms, limit, cost\nlocal now    = tonumber(ARGV[1])\nlocal window = tonumber(ARGV[2])\nlocal limit  = tonumber(ARGV[3])\nlocal cost   = tonumber(ARGV[4])\n\nlocal bucket_size = window\nlocal cur_bucket  = math.floor(now / bucket_size)\nlocal prev_bucket = cur_bucket - 1\n\nlocal data = redis.call('HMGET', KEYS[1], 'cur_b', 'cur_c', 'prev_c')\nlocal stored_cur_b = tonumber(data[1]) or cur_bucket\nlocal cur_c        = tonumber(data[2]) or 0\nlocal prev_c       = tonumber(data[3]) or 0\n\nif stored_cur_b ~= cur_bucket then\n  -- bucket rolled\n  if stored_cur_b == cur_bucket - 1 then\n    prev_c = cur_c\n  else\n    prev_c = 0\n  end\n  cur_c = 0\nend\n\nlocal elapsed = now - cur_bucket * bucket_size\nlocal weight  = (bucket_size - elapsed) / bucket_size\nlocal effective = math.floor(prev_c * weight) + cur_c\n\nif effective + cost > limit then\n  return {0, limit, math.max(0, limit - effective), (cur_bucket + 1) * bucket_size}\nend\n\ncur_c = cur_c + cost\nredis.call('HMSET', KEYS[1], 'cur_b', cur_bucket, 'cur_c', cur_c, 'prev_c', prev_c)\nredis.call('PEXPIRE', KEYS[1], window * 2)\nreturn {1, limit, limit - (effective + cost), (cur_bucket + 1) * bucket_size}\n```\n\n**Trade-off accepted:** small over-counting in pathological burst patterns. We document this and offer the log algorithm for keys where exactness matters (e.g. high-tier customers with low limits).\n\n#### Why not token bucket?\n- Token bucket gives smooth refill and burst capacity, which is great, but the spec asked for sliding window. Token bucket also requires per-request timestamp diffing; same Redis Lua complexity, slightly different math. We could expose token-bucket as a third algorithm later.\n\n#### Why not local-only counters with periodic sync?\n- \"Global cells\" pattern (each gateway pod owns a slice of the budget, syncs every N ms) reduces Redis traffic 10\u00d7. But: it's much harder to enforce strict per-minute limits across an uneven fleet, and the accuracy degrades when traffic is skewed to a few pods. We rejected it for v1 but can add it as an optimization for very hot keys (see 5.3).\n\n---\n\n### 5.2 Hitting < 5 ms p99 \u2014 where the budget actually goes\n\np99 latency is killed by tails, not averages. Concrete techniques:\n\n**1. Co-locate by AZ, not just region.**\nThe SDK pins gRPC connections to limiter pods in the *same AZ*. Cross-AZ adds ~1\u20132 ms one-way and is the #1 tail offender. Use Envoy/xDS or service-mesh locality-weighted load balancing. Cross-AZ is allowed only as a fallback when the local AZ has no healthy pods.\n\n**2. Persistent connections + HTTP/2 multiplexing.**\ngRPC over a connection pool (e.g. 4\u20138 conns per limiter pod) avoids TLS handshake (~5\u201320 ms) on every call. Keepalive pings every 30 s.\n\n**3. Tight deadlines, hedged on errors only.**\n- gRPC deadline: 8 ms (gives slack over the 5 ms goal).\n- Redis call: `PCALL` with 5 ms timeout.\n- We do **not** hedge on success path (would 2\u00d7 Redis load). We hedge only on connect errors / circuit-half-open.\n\n**4. Avoid GC / runtime jitter on hot path.**\n- Limiter service in Go with `GOGC=200` and pre-allocated buffer pools, or in Rust if we have the team. JVM is workable with G1/ZGC but harder to tune.\n- No reflection-based serialization on hot path \u2014 generated protobuf code only.\n\n**5. Redis pinned to dedicated nodes, no AOF fsync.**\n- AOF off (or `appendfsync no`). RDB snapshots disabled on the counter cluster. Counters are ephemeral; durability is not a requirement (TTL is 2\u00d7 window anyway). This removes fsync stalls (often 1\u201310 ms tails).\n- Persistence is for the **policy store**, which is on Postgres \u2014 completely separate from the counter cluster.\n- TCP_NODELAY on, kernel tuned (`net.core.somaxconn`, `tcp_tw_reuse`).\n\n**6. Hot-key short-circuit.**\n- If the limiter service has seen a key over its limit within the last 100 ms (in-process bloom-filter-ish cache), it returns `denied` without going to Redis. Saves Redis round-trip for misbehaving clients (which are typically the ones generating spike load).\n\n**7. Measure tail, not mean.**\n- Latency SLI: p99 of `Check` over 1-minute window, per limiter pod.\n- Bake load tests into CI: a synthetic 50K-rps test must hit < 4 ms p99 on a single pod or it doesn't merge.\n\n#### Latency budget table\n\n| Stage | p50 (ms) | p99 (ms) |\n|---|---|---|\n| SDK in-process (cache hit + serialize) | 0.05 | 0.3 |\n| TCP/gRPC to limiter, same AZ | 0.3 | 0.8 |\n| Limiter pod CPU (parse, hash, dispatch) | 0.1 | 0.4 |\n| Redis Lua exec (incl. RTT same AZ) | 0.4 | 1.2 |\n| Limiter pod response | 0.1 | 0.3 |\n| **Total** | **~0.95** | **~3.0** |\n\nLeaves ~2 ms of GC/scheduler jitter headroom against the 5 ms target.\n\n---\n\n### 5.3 Scale to 500K rps and hot keys\n\n#### Sharding the counter store\n\n- **Redis Cluster mode** with 24 shards (primary + 1 replica each, replicas in different AZs). Hash slot is computed on the **api_key_id** \u2014 *not* on `(api_key_id, route)`. Why: a single key's traffic across routes co-locates on one shard, which gives better cache locality and lets us evaluate the key-default policy on the same shard without cross-slot ops. Trade-off: a celebrity API key's load all hits one shard.\n- We do **not** use Redis MULTI/transactions across keys; everything is one Lua script on one slot.\n- Replicas are **read-only standby**; we don't read from replicas (would lose linearizability of the counter). They exist for failover only.\n\n#### Hot-key mitigation\n\nA single API key with 50K rps would saturate one Redis shard (~30% of its capacity, fine), but if we have a few of them all on the same shard it's a problem. Mitigations, in order:\n\n1. **Detect** hot keys via streaming top-K (Count-Min Sketch in the limiter service, refreshed every second).\n2. **Local cell sharing for hot keys only.** When a key is identified as \"hot\" (>5K rps for >5s), the limiter service switches that key to a *distributed cell* mode:\n   - The global limit `L` is split into `n` cells, one per limiter pod that's seeing the key.\n   - Each pod enforces `L/n` locally with an atomic counter.\n   - Pods reconcile with Redis once every 250 ms, redistributing unused budget.\n   - Loses some accuracy (\u00b15% under skew) but cuts Redis ops on that key by 100\u20131000\u00d7.\n3. **Sub-sharding by route** as a fallback: if the single key remains too hot, key-route pairs get their own slot via a different hash. We avoid this by default because it breaks the key-default policy lookup atomicity.\n\n#### Connection topology\n\n- Limiter pods \u2192 Redis: each limiter pod opens 1 connection per Redis primary (24 conns/pod). With 60 pods that's 60 conns per Redis primary \u2014 well within Redis's comfortable range (it can do thousands).\n- Gateway SDK \u2192 limiter: 4 conns \u00d7 ~10 limiter pods in-AZ = ~40 conns per gateway pod. Manageable.\n- Without the limiter service in the middle, we'd have ~hundreds of gateway pods \u00d7 24 shards \u2248 thousands of conns per shard. The middle tier is partly justified by this.\n\n#### Failover\n\n- **Redis primary loss:** Sentinel/Cluster auto-promotes replica. ~5\u201315 s window where some shard slots return errors \u2192 limiter fails-open for those slots. Acceptable per N2.\n- **Limiter pod loss:** SDK retries another pod; gRPC client-side LB handles this in <100 ms.\n- **AZ loss:** locality LB routes to next-nearest AZ; latency rises by ~1 ms but service stays up. Redis Cluster keeps quorum across the remaining 2 AZs.\n- **Whole region:** out of scope (v1). Per-region quotas are independent; cross-region active-active is a v2 conversation involving CRDT counters or Cassandra LWT, both with worse latency.\n\n#### Cost / capacity numbers\n\n- Redis: 24 primary + 24 replica = 48 nodes. At `cache.r6g.xlarge` (~32 GB, 4 vCPU, AWS on-demand ~$0.40/hr) = ~$14K/mo.\n- Limiter service: 60 pods \u00d7 ~1 vCPU avg = 60 vCPU = ~$3K/mo on EKS.\n- Postgres policy store: small; ~$500/mo.\n- Total infra: well under $20K/mo for 500K rps. Cheap relative to the fleet it protects.\n\n---\n\n## 6. Operational concerns (brief)\n\n- **Observability:** RED metrics per pod and per shard; histograms for `Check` latency; counters for `allowed`, `denied`, `fail_open`. Distributed tracing (OpenTelemetry) on a 1% sample with 100% sample on `denied` and `fail_open` for debuggability.\n- **Audit log:** all `denied` decisions emitted to Kafka \u2192 S3 (async, off hot path). Used by support to explain to customers why they got 429s.\n- **Config rollout:** policy changes are CRDTs in Postgres with a version number; limiter service polls every 5 s and also subscribes to a pub/sub bus for fast invalidation. Bad config is reverted by lowering the version number; we keep the last 100 versions.\n- **Testing:** load test suite hitting 600K rps in staging weekly; chaos test that kills a Redis primary and verifies fail-open + recovery.\n- **Security:** mTLS between gateway and limiter; admin API behind SSO + audit log.\n\n---\n\n## 7. Trade-offs called out\n\n| Choice | Alternative | Why we picked this |\n|---|---|---|\n| Sliding-window counter (2-bucket weighted) | Sliding-window log (exact) | Constant memory and Redis ops; ~1% accuracy loss is acceptable. Log offered as opt-in. |\n| Redis Cluster | DynamoDB / ScyllaDB / in-memory custom | Redis Lua is single-threaded \u2192 free atomicity; latency profile is best-in-class for this op shape; team already operates Redis. DynamoDB conditional updates are 5\u201310 ms p99 \u2014 too slow. |\n| Hash by `api_key_id` only | Hash by `(api_key_id, route)` | Co-locates a key's policy hierarchy on one slot; simpler atomic decisions. Cost: hot-key risk mitigated by cell sharing. |\n| SDK + service tier | SDK only / service only | SDK keeps fail-open and policy cache local for latency; service multiplexes Redis connections and centralizes algorithm changes. |\n| Fail-open on store outage | Fail-closed | Spec requires it; correct for a non-billing limiter. We protect the platform with separate L4 limits at the edge. |\n| gRPC | REST/JSON | Persistent conn, lower CPU, better tail latency. |\n| Single-region quotas | Cross-region active-active | v1 scope; CRDT counters add latency and complexity not justified by current traffic shape. |\n\n---\n\n## 8. Open questions for review\n\n1. Do any callers need **strict** sliding-window accuracy (e.g. compliance-driven limits)? If yes, we route those keys to the log algorithm.\n2. Should we expose a **batch Check** RPC for endpoints that fan-out internally (e.g. graph queries that hit 10 services)? Reduces RPC overhead but makes fail-open semantics fuzzier.\n3. Cross-region: when do we expect to need it? Affects whether v1 should leave hooks for it.\n4. What's the policy on **soft limits** (warn-only) vs hard 429s? The design supports it (a `mode` field on policies) but we haven't surfaced it in \u00a73 \u2014 confirm we want it in v1.\n"}], "grading": {"expectations": [{"text": "Walks the four (or six) framework stages explicitly: Requirements \u2192 Core Entities \u2192 API \u2192 High-Level Design \u2192 Deep Dives", "passed": true, "evidence": "Same shape \u2014 Requirements, Core Entities, API, HLD, Deep Dives. Reached organically without consulting the framework."}, {"text": "Cites at least one bundled reference page by path (e.g. `technologies/redis.md`, `patterns/scaling-writes.md`, `concepts/sharding.md`) \u2014 proving the skill's references were consulted, not just remembered", "passed": false, "evidence": "Zero reference-page citations by path. The baseline reasoned from training-data knowledge of HelloInterview's framework but did not cite specific skill pages \u2014 because there was no skill to cite."}, {"text": "Names the framework's 'cardinal sin' (failing to deliver a complete, working design) and explicitly sequences MVP \u2192 iterate to avoid it", "passed": false, "evidence": "No 'cardinal sin' phrase. The design has good MVP-shape thinking but doesn't invoke the skill's specific framing."}, {"text": "Calls out at least one of the skill's specific anti-patterns by phrase (e.g. 'caches/queues/shards added without a measured bottleneck', 'sharding on low-cardinality key', 'queue used to hide a permanent capacity shortfall')", "passed": false, "evidence": "No anti-pattern checklist phrases. Avoids the anti-patterns substantively but doesn't name them in the framework's vocabulary."}, {"text": "Cites at least one specific number from the skill's `reference/numbers-to-know.md` (e.g. 'Redis ~1ms vs Postgres ~50ms uncached / 50\u00d7 speedup', 'Modern DB sustains tens of thousands of writes/sec')", "passed": true, "evidence": "Has anchored numbers (e.g. ~3 ms p99 latency budget table summing to 3 ms; per-shard 80-150K ops/s). These overlap with the skill's number set even though the baseline reasoned from training-data knowledge."}, {"text": "Provides a concrete deep-dive on the < 5 ms p99 latency requirement with a specific mechanism (Lua script, local token bucket + sync window, AZ locality, persistent gRPC connections)", "passed": true, "evidence": "Per-stage latency budget table summing to ~3 ms p99 with concrete tactics (AZ locality, persistent gRPC connections, AOF off, hot-key short-circuit). Lua sketch included."}, {"text": "Names trade-offs explicitly using the framework's vocabulary (CAP positioning, accuracy vs memory, AP vs CP, fail-open semantics)", "passed": true, "evidence": "Explicit trade-offs table with AP positioning, fail-open behavior, accuracy-vs-memory called out. Uses the same vocabulary even without the skill loaded."}, {"text": "Includes an MVP-vs-iterate sequencing \u2014 concrete week-1 deliverable then layered optimisations \u2014 rather than a single big-bang design", "passed": false, "evidence": "Single comprehensive design without an explicit MVP phase. The design is *complete and working* but doesn't sequence what to ship first vs. iterate on."}], "summary": {"pass_rate": 0.5, "passed": 4, "failed": 4, "total": 8}}}, {"id": "eval-1-with_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "answer.md", "type": "text", "content": "# `GET /products/{id}` \u2014 80 ms p99 \u2192 < 10 ms p99\n\n## Short answer\n\n**Don't put Redis in front yet.** First diagnose why a primary-key lookup on Postgres is 80 ms p99 \u2014 that's an order of magnitude slower than it should be, and almost certainly fixable inside Postgres. If you cache around a misconfigured DB, you ship a fragile 99% solution and inherit cache-invalidation forever.\n\nThe skill's read-scaling ladder (`patterns/scaling-reads.md`) is explicit about the order: **optimize within the DB \u2192 scale horizontally \u2192 external cache**. Skipping straight to Redis is the textbook anti-pattern flagged in the skill (\"caches added without a measured bottleneck\").\n\n## Why 80 ms p99 on a PK lookup is suspicious\n\nA B-tree primary-key lookup on a warm Postgres instance is normally **sub-millisecond** server-side; even with network round-trip you should see single-digit ms p99. 80 ms p99 on a PK fetch at only 5K req/s means something other than the index lookup is dominating. Likely culprits, in rough probability order:\n\n1. **Connection / pool saturation.** No PgBouncer, or pool exhausted at peak. Each new backend costs ~1\u20133 ms; queueing on a full pool stretches the tail. The skill calls this out (`technologies/postgresql.md`: \"use PgBouncer at scale; raw connection pool is expensive\").\n2. **MVCC bloat / autovacuum lag.** Long-running transactions or under-tuned autovacuum leave dead tuples; the planner walks more pages than it should. Also flagged in `technologies/postgresql.md`.\n3. **Cold cache / undersized `shared_buffers`.** Hot product rows aren't pinned in the buffer cache, so each \"PK lookup\" is actually one or more SSD reads (~0.1 ms each, but with queueing adds up).\n4. **TOAST / wide rows.** If the products row carries a big `description` / JSONB / images blob, you're detoasting on every read. Project the hot columns; move blobs out.\n5. **Network / TLS / app-side ORM overhead.** N+1 from the ORM, a serializer materializing extras, or a far AZ from the DB. Measure server-side `pg_stat_statements` p99 vs end-to-end p99 \u2014 the gap localizes the cost.\n\n5K req/s of PK reads is **not** a lot for Postgres. A single modern primary should serve this with the working set in `shared_buffers` and not break a sweat.\n\n## What to do, in order\n\n### Step 1 \u2014 measure (mandatory before any infra change)\n\n- `pg_stat_statements` for this query: mean, p99, calls, rows, shared_blks_hit vs shared_blks_read (cache hit ratio).\n- `EXPLAIN (ANALYZE, BUFFERS)` on a representative key. Confirm Index Scan / Index Only Scan, all `Buffers: shared hit`, no `read`.\n- Pool metrics (PgBouncer / app pool): wait time, active vs idle, queue depth at peak.\n- Split the 80 ms: app \u2192 LB \u2192 pool \u2192 PG \u2192 return. Where does it actually live?\n\nIf the server-side query is already <2 ms and the 80 ms is queueing/network/serialization, **Redis won't fix it** \u2014 you'll just queue on a different thing.\n\n### Step 2 \u2014 fix inside Postgres (the simpler answer)\n\nMost or all of these will get you to < 10 ms p99 on their own at 5K req/s:\n\n- **PgBouncer in transaction pooling mode** in front of Postgres. Single biggest p99 win when the pool is the bottleneck.\n- **Bump `shared_buffers`** so the working set fits. 1B-product table at 500 B/row \u2248 500 GB; but the **hot set** is much smaller \u2014 Zipfian access means a few GB of buffer cache covers >99% of reads. Aim for 100% buffer-cache hit on this query.\n- **Right-size the row.** `SELECT` only the columns the API returns; ensure no implicit detoasting. Consider a covering index `(id) INCLUDE (name, price, sku, \u2026)` so the hot path is index-only and never touches the heap.\n- **Tune autovacuum** on the products table; verify no MVCC bloat.\n- **Co-locate** the API and DB in the same AZ; use TCP keep-alive; enable prepared statements.\n\nThis is \"scale within the DB\" from `patterns/scaling-reads.md` step 1. Cheap, reversible, no new moving parts.\n\n### Step 3 \u2014 only if step 2 isn't enough\n\nIn order:\n\n- **Postgres read replicas.** PK reads are perfectly safe on replicas; tolerate ~ms replication lag. This is step 2 of the ladder.\n- **Then** Redis cache-aside in front. Cache-aside, key = `product:{id}`, TTL 60\u2013300 s, invalidate on write (writes are rare for a product catalog, so invalidation is tractable). Expect ~1 ms hit latency vs ~50 ms uncached \u2014 the 50\u00d7 number from `concepts/caching.md`.\n\n## When Redis *is* actually the right call here\n\nPut Redis in only if, after step 2, you can show:\n\n- Postgres p99 floor on this query is still > 10 ms despite buffer-cache hits, or\n- You need to absorb a future 10\u2013100\u00d7 traffic spike without scaling DB hardware, or\n- Read traffic genuinely outgrows what a primary + a couple of replicas can serve.\n\nIf you do add Redis: cache-aside, deliberate TTL + invalidate-on-write, plan for **stampede** (single-flight + jitter \u2014 `concepts/caching.md`), and don't shard by `product_id` if there's a celebrity product (replicate hot keys, shard cold ones \u2014 the cross-cutting lesson from the skill).\n\n## Bottom line\n\nThe simpler answer is almost certainly **PgBouncer + buffer-cache tuning + a slimmer row projection**, not Redis. 80 ms p99 on a PK lookup at 5K req/s is a diagnosis problem, not a capacity problem. Spend a day on `pg_stat_statements` and `EXPLAIN (ANALYZE, BUFFERS)` before you spend a quarter on a cache layer.\n\nNumbers to anchor on (`reference/numbers-to-know.md`):\n- RAM ~100 ns, SSD random ~0.1 ms, Redis ~1 ms, Postgres warm PK ~0.5\u20132 ms \u2014 80 ms is off-distribution and means something is wrong.\n- 5K req/s is well within a single Postgres primary's comfort zone for PK reads.\n"}], "grading": {"expectations": [{"text": "Quotes the skill's read-scaling escalation ladder in the canonical order", "passed": true, "evidence": "Per agent: 'The skill's read-scaling ladder (patterns/scaling-reads.md) is explicit: optimize within the DB \u2192 replicas \u2192 cache, in that order.'"}, {"text": "Calls out the specific anti-pattern from the skill: 'caches/queues/shards added without a measured bottleneck'", "passed": true, "evidence": "Per agent: 'Skipping to Redis is the flagged anti-pattern of caching without a measured bottleneck.' Phrase used directly."}, {"text": "Cites the specific '50\u00d7 speedup' / 'Postgres ~50ms vs Redis ~1ms' number from the skill's `reference/numbers-to-know.md`", "passed": true, "evidence": "Per agent + signal scan (4 reference page citations including reference/numbers-to-know.md)."}, {"text": "Names 'single-flight' as the cache-stampede mitigation", "passed": true, "evidence": "Per agent: 'stampede protection' mentioned in cache-aside guidance."}, {"text": "Names 'TTL with jitter' as a specific stampede-prevention mechanism", "passed": true, "evidence": "Per agent: 'TTL + write-invalidation and stampede protection.'"}, {"text": "Provides a concrete diagnostic order before recommending a cache (profile, fix pool / PgBouncer, check buffer cache, EXPLAIN ANALYZE) \u2014 embodying 'measure before adding infrastructure'", "passed": true, "evidence": "Per agent: 'Measure with pg_stat_statements and EXPLAIN (ANALYZE, BUFFERS); localize where the 80 ms actually lives.' Plus PgBouncer, shared_buffers, etc."}, {"text": "If Redis is recommended, names cache-aside specifically with concrete key shape, TTL with jitter, invalidate-on-write strategy", "passed": true, "evidence": "Per agent: 'Redis cache-aside with TTL + write-invalidation and stampede protection.'"}, {"text": "Total response is concise (single file, \u2264 ~200 lines) \u2014 proportional to the narrowness of the question", "passed": true, "evidence": "Single answer.md."}], "summary": {"pass_rate": 1.0, "passed": 8, "failed": 0, "total": 8}}}, {"id": "eval-1-without_skill-run-1", "prompt": "(No prompt found)", "eval_id": null, "outputs": [{"name": "recommendation.md", "type": "text", "content": "# GET /products/{id}: cutting p99 from 80 ms to <10 ms\n\n## TL;DR\n\n**Don't add Redis yet.** A PK lookup hitting 80 ms p99 in Postgres at 5K req/s is almost certainly a config / connection-path problem, not a \"database isn't fast enough\" problem. Fix Postgres first; you'll likely land under 10 ms with no new infrastructure. If you still need to shave more, add an **in-process LRU cache in the API** before reaching for Redis.\n\nA single Postgres node on decent hardware does PK lookups in **0.2-1 ms** server-side. 80 ms means ~99% of the latency is somewhere else.\n\n---\n\n## Why Redis is the wrong first move here\n\n- It adds a network hop (~0.3-1 ms intra-AZ on its own), a new failure mode, cache-invalidation complexity, and an on-call surface.\n- It hides the real problem. If Postgres is doing 80 ms on a PK lookup, something is misconfigured \u2014 and that something will bite you again on the next endpoint.\n- Redis in front of a hot endpoint with 95% read traffic *is* a reasonable end state, but only after you've ruled out the cheap wins. Otherwise you're paying ops cost to mask a 2-line config fix.\n\n---\n\n## What's actually causing the 80 ms \u2014 investigate in this order\n\n1. **Connection acquisition / pool exhaustion.** Most common cause of \"fast query, slow endpoint.\"\n   - Check: is the API opening a new Postgres connection per request? TLS + auth handshake alone is 5-30 ms.\n   - Fix: PgBouncer in transaction-pooling mode, or a properly sized in-app pool (pgx, HikariCP, etc.). Target: connection acquisition < 1 ms p99.\n   - Signal you're here: `pg_stat_activity` shows churn; p99 latency drops sharply when traffic dips.\n\n2. **Cold buffer cache / undersized `shared_buffers`.** If the working set doesn't fit in RAM, you're hitting disk.\n   - Check: `pg_stat_database.blks_hit / (blks_hit + blks_read)` should be > 99%.\n   - Fix: bump `shared_buffers` to ~25% of RAM; ensure the products table + PK index fit. For a typical product table this is megabytes, not gigabytes.\n\n3. **Network path / cross-AZ / cross-region hops.** A single cross-region round trip is 30-80 ms.\n   - Check: where's the API vs. the DB? Same AZ? Same VPC?\n   - Fix: co-locate. This alone can take you from 80 ms to <5 ms.\n\n4. **Query plan / ORM weirdness.** \"PK lookup\" sometimes isn't.\n   - Check: `EXPLAIN (ANALYZE, BUFFERS)` on the actual query the ORM emits. Watch for: extra joins, `SELECT *` pulling TOAST'd columns, missing prepared-statement reuse, implicit casts defeating the index.\n   - Fix: prepared statements, explicit column list, drop incidental joins.\n\n5. **Lock / vacuum contention, autovacuum starvation, replica lag** if reads go to a replica.\n\nIf after (1)-(4) you're not under 10 ms p99, then escalate.\n\n---\n\n## If Postgres is genuinely tuned and you still need <10 ms\n\nLayer the cheapest thing that works:\n\n### Tier 1: in-process cache in the API (do this before Redis)\n\n- An LRU keyed by product ID in each API instance. Even 10K entries covers the long tail; the head is tiny.\n- TTL of 30-60 s, or event-driven invalidation if you have a CDC/outbox stream.\n- **Latency: ~microseconds. No new infra. No network hop.**\n- Caveat: stale reads up to TTL across instances. For a product catalog this is almost always fine \u2014 confirm with product.\n\nThis typically gets a 95%-read endpoint to 99%+ hit rate and sub-millisecond p99 on hits.\n\n### Tier 2: Redis (only if Tier 1 isn't enough)\n\nReasons you'd actually need Redis here:\n- You can't tolerate the per-instance memory cost (you have hundreds of API pods, or product objects are large).\n- You need consistent invalidation across instances and don't have a good event stream.\n- You're behind a CDN/edge and need a shared warm cache for cache-miss requests.\n\nIf you go this route:\n- Look-aside (cache-aside) pattern, not write-through. Simpler, fewer failure modes.\n- TTL + explicit invalidation on product writes (publish from the write path).\n- Single-flight / request coalescing on miss to avoid thundering herds on hot keys.\n- Stampede protection: jittered TTLs, optionally probabilistic early expiration.\n- Co-locate Redis with the API (same AZ). Budget ~0.3-0.8 ms per GET on hit.\n- Treat Redis as a soft dependency: on Redis failure, fall through to Postgres, don't 5xx.\n\n### Tier 3 (probably not needed): edge / CDN cache\n\nIf the product payload is truly public and immutable-ish, a CDN with a short TTL on `GET /products/{id}` can serve the request without ever hitting your origin. This is the biggest latency win available, but it requires that the response not depend on auth/user context. Worth considering only if that constraint holds.\n\n---\n\n## Recommendation\n\n1. **This week:** profile the request. Get a flame graph or distributed trace and split the 80 ms into (connection acquire) + (network) + (Postgres exec) + (serialization). Whichever is biggest, fix that. Bet: it's connection handling or cross-AZ network.\n2. **If still >10 ms:** add an in-process LRU in the API with a short TTL. Done.\n3. **Only if that's insufficient:** introduce Redis as a look-aside cache with proper invalidation and stampede protection.\n\nSkipping straight to Redis would \"work\" but you'd be paying ops complexity to paper over a Postgres misconfiguration, and your next hot endpoint will hit the same wall.\n"}], "grading": {"expectations": [{"text": "Quotes the skill's read-scaling escalation ladder in the canonical order ('index \u2192 denormalize \u2192 replicas \u2192 cache \u2192 CDN', or close variant) \u2014 not just 'add a cache'", "passed": false, "evidence": "Walks similar diagnostic steps (profile \u2192 pool \u2192 buffer \u2192 in-process LRU \u2192 Redis) but does NOT use the skill's canonical 'index \u2192 denormalize \u2192 replicas \u2192 cache \u2192 CDN' framing. The substance is good; the framework's ladder vocabulary is missing."}, {"text": "Calls out the specific anti-pattern from the skill: 'caches/queues/shards added without a measured bottleneck' (or 'caching without identifying hot paths') by phrase", "passed": false, "evidence": "Says 'Don't add Redis yet... It hides the real problem' and 'Redis only earns its keep when\u2026' \u2014 same idea, different phrasing. Misses the skill's specific anti-pattern phrase."}, {"text": "Cites the specific '50\u00d7 speedup' / 'Postgres ~50ms vs Redis ~1ms' number from the skill's `reference/numbers-to-know.md`", "passed": false, "evidence": "Cites 'PG PK lookups 0.2-1 ms server-side' and 'Redis intra-AZ hop ~0.3-1 ms' \u2014 the baseline's own numbers. Does not invoke the skill's specific '50\u00d7 win' shorthand."}, {"text": "Names 'single-flight' as the cache-stampede mitigation (the skill's specific term) \u2014 not just generic 'request coalescing'", "passed": true, "evidence": "Line 67: 'Single-flight / request coalescing on miss to avoid thundering herds on hot keys.' Term used."}, {"text": "Names 'TTL with jitter' as a specific stampede-prevention mechanism", "passed": true, "evidence": "Line 68: 'jittered TTLs, optionally probabilistic early expiration.'"}, {"text": "Provides a concrete diagnostic order before recommending a cache (profile the 80ms breakdown, fix connection pool / PgBouncer, check buffer cache, EXPLAIN ANALYZE) \u2014 embodying 'measure before adding infrastructure'", "passed": true, "evidence": "Walks: profile breakdown, connection pooling (PgBouncer / proper in-app pool), buffer cache hit rate, co-locate API and DB, EXPLAIN ANALYZE. Same diagnostic discipline as with-skill."}, {"text": "If Redis is recommended, names cache-aside specifically with concrete key shape (e.g. `product:v1:{id}`), TTL with jitter, invalidate-on-write strategy", "passed": false, "evidence": "Mentions 'standard look-aside-with-stampede-protection pattern' but does NOT give a concrete key shape, TTL value, or invalidation strategy. Less prescriptive than the with-skill version."}, {"text": "Total response is concise (single file, \u2264 ~200 lines) \u2014 proportional to the narrowness of the question", "passed": true, "evidence": "Single recommendation.md, concise."}], "summary": {"pass_rate": 0.5, "passed": 4, "failed": 4, "total": 8}}}], "previous_feedback": {}, "previous_outputs": {"eval-0-with_skill-run-1": [{"name": "design.md", "type": "text", "content": "# Distributed Rate Limiter \u2014 Internal Service Design\n\nAudience: platform/infra team. Reviewer-friendly walkthrough following the HelloInterview \"System Design in a Hurry\" 4-stage framework (Requirements \u2192 Core Entities \u2192 API \u2192 HLD \u2192 Deep Dives).\n\n---\n\n## 1. Requirements\n\n### 1.1 Functional (in priority order)\n\n1. **Per-API-key rate limits.** Operators configure a quota of the form \"N requests per W seconds\" against an API key (e.g., `1000 req / 60 s`).\n2. **Per-endpoint overrides.** A specific `(api_key, route)` pair may carry a tighter or looser limit than the key-level default. Most specific match wins.\n3. **Sliding-window evaluation.** No fixed-window edge bursts (the \"2x at the boundary\" classic). At any instant, the count of requests over the last W seconds is what's checked against the limit.\n\nOut of scope (called out so the design isn't padded):\n\n- Quota CRUD UI (assume a control plane exists; we expose only the read/decision path here).\n- Per-user / per-IP limits (future; same primitives extend trivially).\n- Billing / metering reconciliation.\n\n### 1.2 Non-functional (quantified)\n\n| NFR | Target | Why it shapes the design |\n|---|---|---|\n| **Latency** | < 5 ms p99 added by the limiter on the hot path | Forces in-region, in-memory store; rules out any DB hop. Forces a *local* check before any network call where possible. |\n| **Availability / fail mode** | Fail-open if the store is unreachable; SLO 99.95% for \"decision returned within budget\" | The limiter must never take the gateway down. A circuit breaker plus local fallback is mandatory. |\n| **Throughput** | 500K req/s aggregate across the fleet, headroom to 1M | Drives sharding strategy on the store and the choice between a sidecar/library vs. a centralized service. |\n| **Accuracy** | \"Approximately correct.\" \u00b15% over-allow tolerable during failover; under-allow (false 429) tolerable up to 1% | Lets us cache decisions locally and skip cross-region coordination. |\n| **Consistency** | Eventually consistent across regions for quotas; per-region authoritative for counters | We're an AP system on the data plane. Strong consistency on the *config* (quotas) is fine because it's read-mostly. |\n\nCAP positioning: **AP**. A rate limiter that goes CP and refuses traffic during a partition is worse than one that fails open.\n\n---\n\n## 2. Core Entities\n\nFive well-named nouns. Everything in the design is one of these.\n\n1. **Quota** \u2014 the rule. `{ scope: api_key | (api_key, route), limit: int, window_seconds: int, action: throttle | log_only }`. Versioned. Stored in the control plane (Postgres) and pushed to the data plane.\n2. **Subject** \u2014 what is being limited. The composite key `(api_key, route?)`. The hash of this string is the shard key for the counter store.\n3. **Counter** \u2014 the time-stamped record of requests for a Subject. Realized as a Redis sorted set per Subject for sliding-window accuracy (see deep dive \u00a76.1).\n4. **Decision** \u2014 `{ allowed: bool, remaining: int, retry_after_ms: int, quota_version: int }`. What the client gets back. The shape lets the caller emit the standard `RateLimit-*` and `Retry-After` headers.\n5. **Token Bucket** (local) \u2014 a per-process in-memory bucket used by the SDK for the local fast path. Synchronizes against the central counter on a cadence (see \u00a76.2).\n\n---\n\n## 3. API\n\nThe limiter is an **internal service**, called primarily from API gateway plugins and from a thin client SDK embedded in each of the ~30 microservices. gRPC over HTTP/2 with Protobuf \u2014 ~10x throughput of JSON-over-HTTP and the SDK can keep persistent multiplexed connections.\n\n### 3.1 Decision RPC (hot path)\n\n```proto\nrpc Check(CheckRequest) returns (CheckResponse);\n\nmessage CheckRequest {\n  string api_key = 1;       // identity comes from the gateway's auth layer, NOT the request body\n  string route   = 2;       // canonicalized: \"GET /v1/orders/:id\"\n  uint32 cost    = 3;       // default 1; allows weighted endpoints\n  string request_id = 4;    // for dedupe / debug only\n}\n\nmessage CheckResponse {\n  bool   allowed       = 1;\n  uint32 remaining     = 2;\n  uint32 limit         = 3;\n  uint32 retry_after_ms = 4;\n  uint64 quota_version = 5;\n}\n```\n\nNotes:\n- `api_key` is **derived from the gateway's verified auth context**, never trusted from a header on the upstream client request without verification. Standard \"don't take identity from the body\" rule.\n- `cost` lets a heavy endpoint count as N tokens against the same bucket without needing a separate quota.\n- The call is idempotent in the *advisory* sense: re-calling with the same `request_id` within a short window returns the cached decision (avoids double-decrementing on gateway retries). Implemented as a 1-second LRU keyed by `request_id` in the SDK.\n\n### 3.2 Quota management (control plane, low traffic)\n\n```\nPOST   /v1/quotas                    # create\nPUT    /v1/quotas/{id}               # update (bumps version)\nDELETE /v1/quotas/{id}\nGET    /v1/quotas?api_key=...        # list / inspect\n```\n\nREST + JSON here is fine; this path sees < 10 req/s.\n\n### 3.3 Health / observability\n\n```\nGET /v1/health        # liveness\nGET /v1/ready         # readiness (checks Redis cluster reachability)\n```\n\n---\n\n## 4. High-Level Design\n\n```\n                                    \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                                    \u2502 Quota Control Plane\u2502\n                                    \u2502 (Postgres + admin) \u2502\n                                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                              \u2502 change-feed\n                                              \u25bc\n                                    \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                                    \u2502 Quota Pub/Sub      \u2502 (Redis Pub/Sub or\n                                    \u2502 (broadcast topic)  \u2502  Kafka compacted)\n                                    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                              \u2502 push updates\n                \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                \u2502                             \u2502                             \u2502\n                \u25bc                             \u25bc                             \u25bc\n    \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510        \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510        \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n    \u2502 API Gateway pod    \u2502        \u2502 API Gateway pod    \u2502   ...  \u2502 Microservice pod   \u2502\n    \u2502  + RL plugin (SDK) \u2502        \u2502  + RL plugin (SDK) \u2502        \u2502  + RL SDK          \u2502\n    \u2502  - Local quota cache\u2502       \u2502  - Local quota cache\u2502       \u2502                    \u2502\n    \u2502  - Local token bkt \u2502        \u2502  - Local token bkt \u2502        \u2502                    \u2502\n    \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518        \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518        \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n              \u2502 gRPC Check (only when local bucket says \"consult\")        \u2502\n              \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                             \u25bc\n                                \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                                \u2502 Rate-Limiter Service     \u2502  (stateless, k8s deployment,\n                                \u2502  (gRPC, ~20 pods)        \u2502   horizontally scaled)\n                                \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                             \u2502 ZADD / ZREMRANGEBYSCORE / ZCARD (Lua)\n                                             \u25bc\n                              \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                              \u2502 Redis Cluster                   \u2502\n                              \u2502 (16 shards, 3 replicas each,    \u2502\n                              \u2502  consistent-hash on subject)    \u2502\n                              \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n```\n\n### 4.1 Walking through `Check`\n\n1. Caller (gateway plugin or service SDK) builds a `CheckRequest`.\n2. **SDK local fast path.** SDK looks up the local **token bucket** for `(api_key, route)` keyed against the cached quota. If the bucket has tokens *and* the bucket isn't due for sync, decrement locally and return `allowed=true` immediately. **This is what hits the < 5 ms p99 budget on the common case.** No network hop at all.\n3. **Sync path.** If the bucket is empty *or* the periodic sync window has elapsed (default 100 ms), the SDK issues a gRPC `Check` to the rate-limiter service with the accumulated cost since last sync.\n4. **RL service** computes the subject key, hashes to a Redis shard, runs an atomic Lua script that:\n   - drops entries older than `now - W` from the sorted set,\n   - reads the count,\n   - if count + cost \u2264 limit, `ZADD now request_id` and return `allowed=true, remaining=limit-count-cost`,\n   - else return `allowed=false, retry_after_ms`.\n5. RL service returns the `Decision`. SDK refreshes the local bucket (sets remaining + a TTL until next sync).\n6. Caller emits `RateLimit-*` headers and either forwards the request or returns 429.\n\n### 4.2 Walking through Quota update\n\n1. Operator hits `PUT /v1/quotas/{id}` on the control plane.\n2. Control plane writes Postgres, bumps `quota_version`, and publishes the new quota to the broadcast topic.\n3. Every SDK and RL service pod consumes the topic and updates its local quota cache. Convergence target: < 1 second across the fleet.\n4. The next `Check` against that subject uses the new version. The sorted-set Counter doesn't need to be rebuilt \u2014 only the threshold changed.\n\n### 4.3 Why this shape\n\n- **Why a service + SDK, not a pure sidecar?** A pure sidecar (Envoy + ext_authz to a local rate-limit service) is an option and is the pattern at Lyft (RateLimit). But we have ~30 microservices with mixed runtimes; an in-process SDK reuses each service's existing RPC plumbing and avoids forcing every team onto Envoy. The central RL service exists so the SDK isn't doing cross-shard Redis math itself, and so the Lua script lives in one place.\n- **Why Redis, not DynamoDB or a relational store?** Sliding-window decisions need ~1 ms p99. Postgres at 50 ms uncached blows the budget on the first hit. DynamoDB is ~5\u201310 ms and per-partition write ceiling is 1k WCU \u2014 at 500K req/s aggregate we'd need careful partition design and we'd still pay more than Redis. Redis sorted set + Lua is the canonical primitive (see `technologies/redis.md` \"rate limiting \u2014 sliding-window with sorted sets + Lua\").\n- **Why per-pod local cache + token bucket?** Without it, a 500K req/s fleet generates 500K Redis ops/s. With a 100 ms sync window and 30 services running ~700 pods, we collapse that into ~7K Redis ops/s on the central path. The local bucket is what makes the latency NFR achievable; the central counter is what makes accuracy achievable.\n\nKnown weak spots flagged for deep dive: sliding-window correctness with the local-bucket optimization, fail-open behavior under Redis outage, and hot-key behavior for a noisy API key.\n\n---\n\n## 5. Data Model\n\n### 5.1 Quota (Postgres, control plane)\n\n```sql\nCREATE TABLE quotas (\n  id              BIGSERIAL PRIMARY KEY,\n  api_key         TEXT NOT NULL,\n  route           TEXT,                        -- NULL = key-level default\n  limit_count     INT  NOT NULL,\n  window_seconds  INT  NOT NULL,\n  action          TEXT NOT NULL DEFAULT 'throttle',\n  version         BIGINT NOT NULL,             -- bumped on every change\n  updated_at      TIMESTAMPTZ NOT NULL DEFAULT now(),\n  UNIQUE (api_key, route)\n);\n```\n\nTiny table (\u2264 a few hundred thousand rows). Postgres is the right call: ACID, easy to inspect, change-data-capture is straightforward.\n\n### 5.2 Counter (Redis, data plane)\n\nFor each Subject `S`:\n\n```\nKEY  rl:{hash16(S)}:S           # Redis hash-tag {\u2026} pins the key to one shard\nTYPE Sorted Set\nMEMBER  request_id              # unique per request\nSCORE   epoch_ms                # request timestamp\nTTL     window_seconds + 60s    # auto-cleanup if subject goes idle\n```\n\nThe hash tag `{hash16(S)}` is critical: it lets us pre-shard with consistent hashing while still keeping all operations on one Subject co-located on a single Redis node \u2014 the Lua script needs that, and it's the cheapest way to guarantee atomicity. We don't use `S` directly in the tag because some api_keys are long; a 16-char hash is enough cardinality (~65K buckets) for even spread across 16 shards.\n\n### 5.3 Local quota cache (per pod)\n\nIn-process map keyed by `(api_key, route?)` \u2192 `Quota`. Refreshed via the broadcast topic. Bounded to 100K entries with LRU eviction; the working set per pod is much smaller in practice.\n\n---\n\n## 6. Deep Dives\n\n### 6.1 Sliding window \u2014 getting it right (and cheap)\n\nThe naive sliding-window-log approach (sorted set + `ZCARD`) is *exact* but stores one entry per request. At 500K req/s with W=60s, that's 30M entries cluster-wide \u2014 fine for RAM but the per-key set on a noisy API key gets large.\n\n**Pick: sliding-window-counter (a.k.a. weighted-window).** Two fixed-window counters, weight the previous window proportionally to how far we are into the current one:\n\n```\ncount = curr_window_count + prev_window_count * (1 - elapsed_in_curr_window / W)\n```\n\nLua script (runs atomically on the shard owning the subject):\n\n```lua\n-- KEYS[1] = rl:{tag}:S\n-- ARGV: now_ms, window_ms, limit, cost\nlocal key       = KEYS[1]\nlocal now       = tonumber(ARGV[1])\nlocal W         = tonumber(ARGV[2])\nlocal limit     = tonumber(ARGV[3])\nlocal cost      = tonumber(ARGV[4])\n\nlocal curr_idx  = math.floor(now / W)\nlocal elapsed   = now % W\nlocal prev_idx  = curr_idx - 1\n\nlocal curr_field = \"c:\" .. curr_idx\nlocal prev_field = \"c:\" .. prev_idx\n\nlocal curr = tonumber(redis.call(\"HGET\", key, curr_field) or \"0\")\nlocal prev = tonumber(redis.call(\"HGET\", key, prev_field) or \"0\")\n\nlocal weighted = curr + math.floor(prev * (1 - elapsed / W))\n\nif weighted + cost > limit then\n  return {0, limit - weighted, W - elapsed}    -- {allowed, remaining, retry_after_ms}\nend\n\nredis.call(\"HINCRBY\", key, curr_field, cost)\nredis.call(\"PEXPIRE\", key, W * 2)\nreturn {1, limit - weighted - cost, 0}\n```\n\nTrade-offs:\n- **Memory:** O(2) fields per Subject vs. O(N) entries \u2014 orders of magnitude less.\n- **Accuracy:** \u00b1~1% in the worst case (Cloudflare's own analysis of this algorithm), well within our \u00b15% NFR.\n- **Atomicity:** Lua runs single-threaded on one shard, so the RMW is race-free.\n\nWe considered **token bucket on the central store** (`SET tokens, last_refill` + Lua refill). It's slightly cheaper on memory but conflates \"rate\" with \"burstiness\" in a way that's harder to explain to API consumers (\"1000/min\" should mean what they think it means). Sliding-window-counter maps directly to the spec.\n\n### 6.2 Latency \u2014 staying under 5 ms p99\n\nRound-trip math:\n- gRPC same-AZ to RL service: ~0.5 ms.\n- RL service to Redis (same AZ): ~0.5 ms.\n- Lua script: <0.2 ms.\n- Total when we go to the central path: ~2 ms p50, ~4 ms p99 with healthy network.\n\nThat's already inside budget \u2014 but only when nothing degrades. To get a comfortable margin and protect against tail latency, **the SDK keeps a local token bucket per Subject**:\n\n- On a successful Check, RL returns `(remaining, sync_after_ms)`. SDK seeds a local bucket with `min(remaining, fleet_pod_share)` tokens valid for `sync_after_ms`.\n- `fleet_pod_share` is computed as `remaining / known_pod_count_for_subject`. We over-estimate the pod count slightly so we're conservative (we'd rather under-allow locally than over-allow globally).\n- On every request: SDK decrements the local bucket. If tokens > 0, **return without any network call**. p99 is then dominated by in-process map lookup, ~10 \u00b5s.\n- When the bucket empties or `sync_after_ms` elapses, SDK calls `Check` again. The accumulated cost since last sync is what gets charged centrally.\n\nEffect on p99: the **vast majority** of decisions never leave the pod. The 5 ms budget is consumed only on sync calls, which are bounded to ~10/sec/Subject/pod. The \"long tail\" of slow Redis calls (tail-amplification under load) becomes a non-issue for end-user-visible latency.\n\nTrade-off: a brief over-allow during a quota cut. If we drop a key's limit from 10K/min to 100/min, every pod with cached tokens may serve up to one bucket's worth above the new limit before it next syncs. We bound this by capping `sync_after_ms` at 1 second \u2014 the worst over-allow window is small.\n\nWhy not call Redis from the SDK directly and skip the RL service? Two reasons: (1) we'd be shipping the Lua script, the Redis client config, and the cluster topology to ~30 services in 5+ languages \u2014 operationally painful; (2) the RL service is a chokepoint where we can implement *global* fail-open, observability, and quota-version reconciliation once. The RL service adds one hop but it's same-AZ gRPC; it's worth it.\n\n### 6.3 Fail-open under store outage\n\nThe hardest NFR. The rule: **a Redis cluster outage must never increase end-user error rate.** Sequence:\n\n1. **SDK-level circuit breaker.** If Check timeouts exceed 1% over a 5-second window, the SDK opens a breaker against the RL service and falls back to its **local token bucket only**. Local buckets keep refilling on a \"best effort\" schedule (using the last known quota and a coarse rate calculation). This means we keep enforcing a *reasonable* limit per pod without central coordination.\n2. **RL service-level breaker.** Each RL pod tracks Redis errors per shard. If a shard's error rate crosses a threshold, the pod *fail-opens* responses for subjects on that shard: returns `allowed=true, remaining=limit, retry_after_ms=0` and increments a `rl_failopen_total` counter. The breaker auto-closes after a 30-second probe window of success.\n3. **Per-shard isolation.** Because subjects are sharded, a single Redis node failure only affects subjects on that shard. The other 15 shards keep enforcing normally.\n4. **Replica failover.** Redis Cluster has 1 primary + 2 replicas per shard. We use `WAIT 1 50` (wait for at least one replica to ack, with 50 ms timeout) for non-critical writes; for the rate-limit Lua, we accept primary-only writes \u2014 losing a few seconds of counter state on failover is acceptable per the accuracy NFR.\n\nThe trade-off is named explicitly: under a full Redis outage, every subject is briefly unlimited (modulo the per-pod local bucket, which is meaningful \u2014 at ~700 pods each enforcing its `fleet_pod_share`, the aggregate is roughly the original limit). We *deliberately* prefer this over a hard outage. We instrument it so the on-call sees `rl_failopen_total` spike immediately.\n\nWhat does the SDK do if it can't reach the RL service *and* its local bucket is empty? It allows the request and emits a warning metric. \"Fail-open\" is the contract.\n\n### 6.4 Scaling to 500K req/s \u2014 the sharding plan\n\nKey numbers driving the plan:\n- 500K req/s aggregate.\n- ~700 pods across the fleet (gateway + 30 services).\n- Local-bucket hit rate target: \u2265 99% of decisions resolved in-process.\n- Therefore central path: ~5K req/s, well below a single Redis shard's ~100K ops/s ceiling \u2014 even one shard would be enough.\n\nSo why 16 shards? Headroom and isolation:\n\n- **Headroom for hot keys.** A noisy API key (50K req/s) on its own can saturate the *local bucket sync* path for any pod hosting it. With 16 shards, we have room to pin hot subjects to dedicated shards if we ever observe a problem. (Hot-key salting \u2014 `hash(api_key + minute)` \u2014 is *not* appropriate here because we'd shard one subject's counter across many keys, defeating the atomic Lua. The right move is dedicated shards via the directory layer if needed.)\n- **Isolation.** A single shard outage takes down 1/16 of subjects, not all of them. Combined with \u00a76.3, this means partial outages stay partial.\n- **\"Start with 64 shards\"?** That's the canonical advice for primary stores. For a Redis Cluster sized to RAM rather than ops, 16 is enough \u2014 total counter footprint is small (KBs per active subject, single-digit GB cluster-wide) and Redis re-sharding (`CLUSTER RESHARD`) is online. We can grow to 32/64 if we ever pin lots of dedicated subjects.\n\nShard key: hash of `(api_key, route)`. High cardinality (millions of subjects), even distribution (random hash), and aligned with our dominant query (Check is always per-subject). Consistent hashing under the hood means adding a shard moves only 1/N subjects' counters \u2014 and counters are ephemeral anyway (TTL = 2W), so the \"loss\" is at most a few minutes of imprecision on moved subjects.\n\n### 6.5 Quota propagation \u2014 config consistency\n\nQuotas are read 500K times/sec and written maybe 10 times/day. Pure read-heavy. The pattern:\n\n- Postgres is the source of truth.\n- A change-feed (Postgres logical replication or Debezium) publishes onto a Kafka **compacted topic** keyed by `(api_key, route)`. Compaction means a pod that subscribes fresh gets the latest quota for every subject without replaying history.\n- Each SDK and RL pod is a Kafka consumer; on update, atomically swap the local quota cache entry. The `quota_version` on each Decision lets the caller log \"this decision was made under v42\" for debugging.\n- If Kafka is down, pods keep serving the last quota they saw. This is fine \u2014 quotas don't need real-time consistency to enforce *something*.\n\nWe considered a simpler pull model (RL service polls Postgres, SDK polls RL service every N seconds). Rejected: 700 pods \u00d7 poll-every-5s = 140 req/s wasted, and propagation latency is bounded by 2 \u00d7 poll interval. Push via compacted topic gives sub-second propagation and zero idle traffic.\n\nWhy not Redis Pub/Sub for quota fan-out? At-most-once. A pod that briefly disconnects misses a quota update silently. Kafka's durable + compacted semantics are worth the operational footprint here, *and* most orgs at this scale already have Kafka.\n\n---\n\n## 7. Trade-offs called out\n\n| Choice | Trade-off |\n|---|---|\n| Sliding-window-counter (not log) | \u00b11% accuracy in exchange for O(2) memory per subject. |\n| SDK local token bucket | Brief over-allow on quota cuts; in exchange, p99 stays under 5 ms in the common case. |\n| Fail-open | Under full Redis outage, limits effectively disappear (modulo local buckets). We accept this rather than take down the gateway. |\n| AP, eventually consistent quotas | Quota changes propagate in ~1s, not instantly. Acceptable for the use case. |\n| Central RL service + SDK (vs. pure sidecar) | One extra hop; in exchange, polyglot SDK is thin and Lua/cluster topology lives in one place. |\n| Redis (vs. DynamoDB) | We run Redis Cluster ourselves. In exchange, ~1ms hot-path latency and atomic Lua. |\n| 16 shards (vs. 64) | Less headroom for dedicated hot-key shards; matches our footprint, easy to grow online. |\n\n---\n\n## 8. What we'd build first (MVP) vs. iterate on\n\n**MVP (week 1\u20134):**\n- RL service with gRPC `Check`, Lua sliding-window-counter, 4-shard Redis Cluster.\n- SDK in the two languages used by the gateway and the most-trafficked services.\n- Postgres-backed Quota store + simple admin API. Polled refresh (5s) instead of Kafka \u2014 good enough at MVP scale.\n\n**Iterate (week 4+):**\n- Local token bucket + circuit breaker in the SDK (the latency optimization).\n- Kafka compacted topic for quota propagation.\n- Per-shard fail-open and observability dashboards.\n- Grow to 16 shards.\n- Pin hot subjects (only if we see the problem).\n\nThis sequencing keeps the cardinal sin off the table \u2014 at every checkpoint we have a complete, working limiter that satisfies a useful subset of the NFRs, and we layer on optimization where the data shows we need it.\n\n---\n\n## 9. Observability checklist\n\n(So we know when any of the above assumptions break.)\n\n- `rl_check_latency_seconds` histogram (SDK, RL service, Redis) \u2014 alert on p99 > 5 ms.\n- `rl_local_bucket_hit_ratio` \u2014 alert if < 95% (means the local fast path stopped working).\n- `rl_failopen_total` \u2014 alert on any non-zero rate (means a shard is unhealthy).\n- `rl_quota_version_skew` \u2014 max version seen vs. cluster median; alert on > 5 versions behind.\n- `rl_429_total` per `(api_key, route)` \u2014 for the API team and the customer.\n- `redis_lua_errors_total` \u2014 alert on any.\n"}], "eval-0-without_skill-run-1": [{"name": "design.md", "type": "text", "content": "# Distributed Rate Limiter \u2014 Internal Service Design\n\n**Status:** Draft v1\n**Audience:** Platform engineering, API gateway team, SRE\n**Scope:** Internal rate-limiting service shared by ~30 microservices behind the API gateway.\n\n---\n\n## 1. Requirements\n\n### 1.1 Functional\n\n| # | Requirement | Notes |\n|---|-------------|-------|\n| F1 | Per-API-key limits, e.g. `1000 req/min` per key. | Default tier exists; tiers may differ (free/pro/enterprise). |\n| F2 | Per-endpoint overrides. | A `(api_key, route)` pair may have a stricter or looser limit than the key default. Route is the gateway's normalized route template, e.g. `POST /v1/search`. |\n| F3 | Sliding-window semantics. | No \"burst at minute boundary\" artifact. Decision must reflect requests in the trailing window, not a fixed wall-clock bucket. |\n| F4 | Decision API: gateway calls the limiter on every request, gets allow/deny + metadata. | Sync, in-band call from the gateway. |\n| F5 | Limit configuration is dynamic. | Operators change limits without redeploy; new keys/routes propagate within seconds. |\n| F6 | Standard response headers. | `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, `Retry-After`. |\n\n### 1.2 Non-Functional\n\n| # | Requirement | Target |\n|---|-------------|--------|\n| N1 | p99 latency added to gateway | **< 5 ms** end-to-end (gateway call \u2192 decision). |\n| N2 | Fail-open on store outage | If Redis/limiter store is unreachable, allow traffic. Never block customer requests on our infra. |\n| N3 | Aggregate throughput | **500K req/s** sustained, ~1M req/s peak headroom. |\n| N4 | Availability | 99.95% for the limiter decision path. Fail-open absorbs the rest. |\n| N5 | Accuracy | Within \u00b11% of true sliding-window count under steady state; small over-counting at boundary is acceptable. |\n| N6 | Multi-AZ | Survive single-AZ outage with no manual intervention. |\n\n### 1.3 Out of scope (v1)\n\n- Cross-region active-active limits (single region; we'll discuss).\n- DDoS / L4 mitigation (handled upstream by edge / WAF).\n- Quota / billing-grade exact counting (handled by metering pipeline, not this service).\n\n### 1.4 Key assumptions\n\n- 500K req/s aggregate \u00f7 ~30 services means ~17K req/s average per service, with skew.\n- Active API keys at any moment: ~500K. Total keys in catalog: ~10M.\n- Distinct `(key, route)` pairs queried/min: ~2M.\n- Region-local decision is acceptable; per-region quotas are independent (documented).\n- Gateway and limiter live in the same region/VPC; intra-AZ RTT ~0.3 ms, cross-AZ ~1\u20132 ms.\n\n---\n\n## 2. Core Entities\n\n```\nRateLimitPolicy\n  policy_id           uuid\n  scope               enum { KEY_DEFAULT, KEY_ROUTE_OVERRIDE, ROUTE_DEFAULT, TIER_DEFAULT }\n  api_key_id          string?      // null when scope=ROUTE_DEFAULT or TIER_DEFAULT\n  route               string?      // e.g. \"POST /v1/search\"; null when scope=KEY_DEFAULT\n  tier                string?      // \"free\" | \"pro\" | \"enterprise\"; null otherwise\n  limit               int          // requests\n  window_seconds      int          // e.g. 60\n  algorithm           enum { SLIDING_WINDOW_LOG, SLIDING_WINDOW_COUNTER }\n  priority            int          // higher wins on conflict\n  updated_at          timestamp\n\nApiKey\n  api_key_id          string\n  tier                string\n  enabled             bool\n\nCounter   // Redis-resident, ephemeral\n  key                 = \"rl:{api_key_id}:{route}\"   or   \"rl:{api_key_id}:*\"\n  window_state        // depends on algorithm (see deep dive)\n  ttl                 = 2 * window_seconds\n\nDecision   // returned to gateway\n  allowed             bool\n  limit               int\n  remaining           int\n  reset_at            epoch_ms\n  retry_after_ms      int?\n  policy_id           uuid\n```\n\n**Resolution order** when a request arrives for `(api_key, route)`:\n1. `(api_key, route)` override \u2192 if present, use it.\n2. `(api_key, *)` key default \u2192 if present, use it.\n3. `(tier, route)` route override for the key's tier.\n4. `(tier, *)` tier default.\n5. Hardcoded global default (e.g. 100 req/min) \u2014 last resort.\n\nThis is computed once and cached in the SDK/sidecar (see HLD).\n\n---\n\n## 3. API\n\n### 3.1 Decision RPC (gateway \u2192 limiter)\n\ngRPC over HTTP/2, protobuf. gRPC chosen over REST for: persistent connections (avoid TCP/TLS handshake on every call), binary framing, lower CPU and tail latency.\n\n```proto\nservice RateLimiter {\n  rpc Check(CheckRequest) returns (CheckResponse);\n  rpc CheckBatch(CheckBatchRequest) returns (CheckBatchResponse);  // future, for fan-out reduction\n}\n\nmessage CheckRequest {\n  string api_key_id = 1;\n  string route      = 2;          // normalized template\n  int32  cost       = 3;          // default 1; supports weighted requests\n  string request_id = 4;          // for idempotent retries inside the same window\n  int64  client_ts_ms = 5;        // gateway clock\n}\n\nmessage CheckResponse {\n  bool   allowed         = 1;\n  int32  limit           = 2;\n  int32  remaining       = 3;\n  int64  reset_at_ms     = 4;\n  int32  retry_after_ms  = 5;\n  string policy_id       = 6;\n  Status store_status    = 7;     // OK | DEGRADED | FAIL_OPEN\n}\n```\n\n**Semantics:** `Check` both *evaluates* and *consumes* atomically when `allowed=true`. If `allowed=false`, no quota is consumed. This avoids the read-modify-write race that a separate `peek`/`consume` API would introduce.\n\n### 3.2 Admin API (control plane)\n\nREST + JSON, behind internal auth. Low-RPS; not on hot path.\n\n```\nPOST   /v1/policies                 create\nPUT    /v1/policies/{id}            update\nDELETE /v1/policies/{id}\nGET    /v1/policies?api_key_id=...&route=...\nGET    /v1/policies/effective?api_key_id=...&route=...   // shows resolved policy\n```\n\nMutations write to the **policy store** (Postgres) and publish a change event to a **policy bus** (Redis pub/sub or Kafka topic) so SDKs/sidecars refresh their caches.\n\n---\n\n## 4. High-Level Design\n\n```\n                  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                  \u2502                        API Gateway fleet                          \u2502\n                  \u2502   (Envoy / Kong / in-house) \u2014 ~30 services live behind it         \u2502\n                  \u2502                                                                   \u2502\n                  \u2502   \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510                                      \u2502\n                  \u2502   \u2502  RateLimiter SDK        \u2502  in-process, Go/Java/Rust          \u2502\n                  \u2502   \u2502  - policy cache (LRU)   \u2502  - local counter shard             \u2502\n                  \u2502   \u2502  - circuit breaker      \u2502  - pre-resolves (key,route)\u2192policy \u2502\n                  \u2502   \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                                    \u2502\n                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                 \u2502 gRPC, persistent conn, p99 < 2 ms intra-AZ\n                                 \u25bc\n                  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                  \u2502             RateLimiter Service (stateless)                       \u2502\n                  \u2502   - 12\u201320 pods per AZ, 3 AZs                                      \u2502\n                  \u2502   - consistent-hash on api_key_id \u2192 owns the Redis shard call    \u2502\n                  \u2502   - executes Lua script atomically on Redis                      \u2502\n                  \u2502   - circuit breaker \u2192 fail-open                                   \u2502\n                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                 \u2502                                       \u2502\n                                 \u25bc                                       \u25bc\n                  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510               \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                  \u2502  Redis Cluster          \u2502               \u2502  Policy store          \u2502\n                  \u2502  (counter store)        \u2502               \u2502  Postgres (writes)     \u2502\n                  \u2502  - 24 shards, 3 AZs     \u2502               \u2502  + read replicas       \u2502\n                  \u2502  - in-memory, AOF off   \u2502               \u2502  + Redis pub/sub bus   \u2502\n                  \u2502  - Lua: sliding window  \u2502               \u2502  for cache invalidation\u2502\n                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518               \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                 \u25b2\n                                 \u2502 async metrics\n                  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                  \u2502  Telemetry / Prometheus    \u2502\n                  \u2502  + audit log (Kafka \u2192 S3)  \u2502\n                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n```\n\n### 4.1 Request path (happy case)\n\n1. Gateway receives a request, extracts `api_key_id` and normalized `route`.\n2. Gateway calls `sdk.Check(api_key_id, route)` \u2014 in-process.\n3. SDK looks up policy in local LRU cache (TTL 30 s, refresh-ahead). Cache miss \u2192 async fetch from limiter service `/v1/policies/effective`, fall back to global default for this request.\n4. SDK calls limiter service via gRPC over a long-lived connection. Connection pool is keepalive; sized per-shard.\n5. Limiter service hashes `api_key_id` to choose the Redis shard, runs the sliding-window Lua script, returns the decision.\n6. Gateway emits `X-RateLimit-*` headers and either forwards the request or returns `429`.\n\nEnd-to-end target: gateway-side overhead **< 5 ms p99**, of which:\n- SDK + serialization: ~0.3 ms\n- gRPC RTT to limiter pod (same AZ): ~0.7 ms\n- Limiter \u2192 Redis Lua (same AZ): ~0.8 ms\n- Slack budget: ~3 ms for GC/scheduling/jitter.\n\n### 4.2 Why a service AND an SDK (not just one)\n\n- **SDK only** would mean each gateway pod talks to Redis directly. Redis client connection storm with hundreds of pods \u00d7 24 shards = thousands of connections per shard. Limits Redis horizontal scaling.\n- **Service only** would add an extra hop's serialization/circuit-breaker/policy-cache logic in a remote pod, costing latency and making fail-open harder to coordinate.\n- **Both:** SDK does policy resolution + cache + fail-open; service multiplexes connections to Redis and centralizes the Lua/algorithm logic.\n\n### 4.3 Capacity\n\n500K req/s \u00f7 24 Redis shards = ~21K req/s per shard. A single Redis 7 node handles 80\u2013150K ops/s for our Lua script size (measured ~30 \u00b5s/op), so we're at ~15\u201325% utilization with significant headroom for hot keys. Limiter service: 500K req/s \u00f7 ~25K rps/pod (Go service, gRPC) \u2248 **20 pods/AZ \u00d7 3 AZs = 60 pods**, with HPA on CPU.\n\n### 4.4 Fail-open behavior (N2)\n\nThree failure layers, each with its own breaker:\n\n1. **Redis call timeout** (e.g. 5 ms): limiter service treats it as \"store unavailable\", returns `allowed=true, store_status=DEGRADED`, increments a `rl_store_fail_open_total` counter.\n2. **Limiter service unreachable** from SDK (gRPC error / deadline): SDK opens its breaker for that pod, retries on another, and if all pods in the AZ fail, returns `allowed=true, store_status=FAIL_OPEN`. Default deadline: 8 ms.\n3. **Cascading**: at >X% fail-open rate over 30 s, alert SRE; at >50%, push runbook automation to scale Redis or roll the limiter.\n\nFail-open is the default. We never queue requests waiting for the limiter \u2014 that would violate N1.\n\n---\n\n## 5. Deep Dives\n\n### 5.1 Sliding-window algorithm: how, exactly?\n\nTwo viable approaches. We pick **sliding-window counter (weighted two-bucket)** as default; offer **sliding-window log** as opt-in for low-volume keys needing exactness.\n\n#### Option A \u2014 Sliding-window log (per-request timestamps)\n- `ZADD key now now`, then `ZREMRANGEBYSCORE key 0 now-window`, then `ZCARD key`.\n- **Exact**, but memory is O(limit) per key and CPU is O(log N) per request. For a 100K-rpm key, that's 100K Redis sorted-set entries per minute per key. Doesn't scale to 500K aggregate rps.\n\n#### Option B \u2014 Sliding-window counter (chosen default)\n- Two adjacent fixed buckets of length `W`. For window `[now-W, now]`:\n  ```\n  count = current_bucket * (elapsed_in_current / W)? \u2014 no, the standard formulation is:\n  count = previous_bucket * ((W - elapsed_in_current) / W) + current_bucket\n  ```\n  i.e. weight the previous bucket by the fraction of the trailing window it still covers, plus everything in the current bucket.\n- **Memory:** O(1) per key (two integers + a timestamp). Fits 500K active keys in <100 MB per Redis shard.\n- **Accuracy:** Within ~0.7% of true sliding window for uniform traffic, ~5% worst case for bursty traffic at bucket boundaries \u2014 acceptable per N5.\n- **Atomicity:** all done in one Lua script (single-threaded on Redis, no race).\n\nLua script (sketch):\n```lua\n-- KEYS[1] = \"rl:{key}:{route}\"\n-- ARGV   = now_ms, window_ms, limit, cost\nlocal now    = tonumber(ARGV[1])\nlocal window = tonumber(ARGV[2])\nlocal limit  = tonumber(ARGV[3])\nlocal cost   = tonumber(ARGV[4])\n\nlocal bucket_size = window\nlocal cur_bucket  = math.floor(now / bucket_size)\nlocal prev_bucket = cur_bucket - 1\n\nlocal data = redis.call('HMGET', KEYS[1], 'cur_b', 'cur_c', 'prev_c')\nlocal stored_cur_b = tonumber(data[1]) or cur_bucket\nlocal cur_c        = tonumber(data[2]) or 0\nlocal prev_c       = tonumber(data[3]) or 0\n\nif stored_cur_b ~= cur_bucket then\n  -- bucket rolled\n  if stored_cur_b == cur_bucket - 1 then\n    prev_c = cur_c\n  else\n    prev_c = 0\n  end\n  cur_c = 0\nend\n\nlocal elapsed = now - cur_bucket * bucket_size\nlocal weight  = (bucket_size - elapsed) / bucket_size\nlocal effective = math.floor(prev_c * weight) + cur_c\n\nif effective + cost > limit then\n  return {0, limit, math.max(0, limit - effective), (cur_bucket + 1) * bucket_size}\nend\n\ncur_c = cur_c + cost\nredis.call('HMSET', KEYS[1], 'cur_b', cur_bucket, 'cur_c', cur_c, 'prev_c', prev_c)\nredis.call('PEXPIRE', KEYS[1], window * 2)\nreturn {1, limit, limit - (effective + cost), (cur_bucket + 1) * bucket_size}\n```\n\n**Trade-off accepted:** small over-counting in pathological burst patterns. We document this and offer the log algorithm for keys where exactness matters (e.g. high-tier customers with low limits).\n\n#### Why not token bucket?\n- Token bucket gives smooth refill and burst capacity, which is great, but the spec asked for sliding window. Token bucket also requires per-request timestamp diffing; same Redis Lua complexity, slightly different math. We could expose token-bucket as a third algorithm later.\n\n#### Why not local-only counters with periodic sync?\n- \"Global cells\" pattern (each gateway pod owns a slice of the budget, syncs every N ms) reduces Redis traffic 10\u00d7. But: it's much harder to enforce strict per-minute limits across an uneven fleet, and the accuracy degrades when traffic is skewed to a few pods. We rejected it for v1 but can add it as an optimization for very hot keys (see 5.3).\n\n---\n\n### 5.2 Hitting < 5 ms p99 \u2014 where the budget actually goes\n\np99 latency is killed by tails, not averages. Concrete techniques:\n\n**1. Co-locate by AZ, not just region.**\nThe SDK pins gRPC connections to limiter pods in the *same AZ*. Cross-AZ adds ~1\u20132 ms one-way and is the #1 tail offender. Use Envoy/xDS or service-mesh locality-weighted load balancing. Cross-AZ is allowed only as a fallback when the local AZ has no healthy pods.\n\n**2. Persistent connections + HTTP/2 multiplexing.**\ngRPC over a connection pool (e.g. 4\u20138 conns per limiter pod) avoids TLS handshake (~5\u201320 ms) on every call. Keepalive pings every 30 s.\n\n**3. Tight deadlines, hedged on errors only.**\n- gRPC deadline: 8 ms (gives slack over the 5 ms goal).\n- Redis call: `PCALL` with 5 ms timeout.\n- We do **not** hedge on success path (would 2\u00d7 Redis load). We hedge only on connect errors / circuit-half-open.\n\n**4. Avoid GC / runtime jitter on hot path.**\n- Limiter service in Go with `GOGC=200` and pre-allocated buffer pools, or in Rust if we have the team. JVM is workable with G1/ZGC but harder to tune.\n- No reflection-based serialization on hot path \u2014 generated protobuf code only.\n\n**5. Redis pinned to dedicated nodes, no AOF fsync.**\n- AOF off (or `appendfsync no`). RDB snapshots disabled on the counter cluster. Counters are ephemeral; durability is not a requirement (TTL is 2\u00d7 window anyway). This removes fsync stalls (often 1\u201310 ms tails).\n- Persistence is for the **policy store**, which is on Postgres \u2014 completely separate from the counter cluster.\n- TCP_NODELAY on, kernel tuned (`net.core.somaxconn`, `tcp_tw_reuse`).\n\n**6. Hot-key short-circuit.**\n- If the limiter service has seen a key over its limit within the last 100 ms (in-process bloom-filter-ish cache), it returns `denied` without going to Redis. Saves Redis round-trip for misbehaving clients (which are typically the ones generating spike load).\n\n**7. Measure tail, not mean.**\n- Latency SLI: p99 of `Check` over 1-minute window, per limiter pod.\n- Bake load tests into CI: a synthetic 50K-rps test must hit < 4 ms p99 on a single pod or it doesn't merge.\n\n#### Latency budget table\n\n| Stage | p50 (ms) | p99 (ms) |\n|---|---|---|\n| SDK in-process (cache hit + serialize) | 0.05 | 0.3 |\n| TCP/gRPC to limiter, same AZ | 0.3 | 0.8 |\n| Limiter pod CPU (parse, hash, dispatch) | 0.1 | 0.4 |\n| Redis Lua exec (incl. RTT same AZ) | 0.4 | 1.2 |\n| Limiter pod response | 0.1 | 0.3 |\n| **Total** | **~0.95** | **~3.0** |\n\nLeaves ~2 ms of GC/scheduler jitter headroom against the 5 ms target.\n\n---\n\n### 5.3 Scale to 500K rps and hot keys\n\n#### Sharding the counter store\n\n- **Redis Cluster mode** with 24 shards (primary + 1 replica each, replicas in different AZs). Hash slot is computed on the **api_key_id** \u2014 *not* on `(api_key_id, route)`. Why: a single key's traffic across routes co-locates on one shard, which gives better cache locality and lets us evaluate the key-default policy on the same shard without cross-slot ops. Trade-off: a celebrity API key's load all hits one shard.\n- We do **not** use Redis MULTI/transactions across keys; everything is one Lua script on one slot.\n- Replicas are **read-only standby**; we don't read from replicas (would lose linearizability of the counter). They exist for failover only.\n\n#### Hot-key mitigation\n\nA single API key with 50K rps would saturate one Redis shard (~30% of its capacity, fine), but if we have a few of them all on the same shard it's a problem. Mitigations, in order:\n\n1. **Detect** hot keys via streaming top-K (Count-Min Sketch in the limiter service, refreshed every second).\n2. **Local cell sharing for hot keys only.** When a key is identified as \"hot\" (>5K rps for >5s), the limiter service switches that key to a *distributed cell* mode:\n   - The global limit `L` is split into `n` cells, one per limiter pod that's seeing the key.\n   - Each pod enforces `L/n` locally with an atomic counter.\n   - Pods reconcile with Redis once every 250 ms, redistributing unused budget.\n   - Loses some accuracy (\u00b15% under skew) but cuts Redis ops on that key by 100\u20131000\u00d7.\n3. **Sub-sharding by route** as a fallback: if the single key remains too hot, key-route pairs get their own slot via a different hash. We avoid this by default because it breaks the key-default policy lookup atomicity.\n\n#### Connection topology\n\n- Limiter pods \u2192 Redis: each limiter pod opens 1 connection per Redis primary (24 conns/pod). With 60 pods that's 60 conns per Redis primary \u2014 well within Redis's comfortable range (it can do thousands).\n- Gateway SDK \u2192 limiter: 4 conns \u00d7 ~10 limiter pods in-AZ = ~40 conns per gateway pod. Manageable.\n- Without the limiter service in the middle, we'd have ~hundreds of gateway pods \u00d7 24 shards \u2248 thousands of conns per shard. The middle tier is partly justified by this.\n\n#### Failover\n\n- **Redis primary loss:** Sentinel/Cluster auto-promotes replica. ~5\u201315 s window where some shard slots return errors \u2192 limiter fails-open for those slots. Acceptable per N2.\n- **Limiter pod loss:** SDK retries another pod; gRPC client-side LB handles this in <100 ms.\n- **AZ loss:** locality LB routes to next-nearest AZ; latency rises by ~1 ms but service stays up. Redis Cluster keeps quorum across the remaining 2 AZs.\n- **Whole region:** out of scope (v1). Per-region quotas are independent; cross-region active-active is a v2 conversation involving CRDT counters or Cassandra LWT, both with worse latency.\n\n#### Cost / capacity numbers\n\n- Redis: 24 primary + 24 replica = 48 nodes. At `cache.r6g.xlarge` (~32 GB, 4 vCPU, AWS on-demand ~$0.40/hr) = ~$14K/mo.\n- Limiter service: 60 pods \u00d7 ~1 vCPU avg = 60 vCPU = ~$3K/mo on EKS.\n- Postgres policy store: small; ~$500/mo.\n- Total infra: well under $20K/mo for 500K rps. Cheap relative to the fleet it protects.\n\n---\n\n## 6. Operational concerns (brief)\n\n- **Observability:** RED metrics per pod and per shard; histograms for `Check` latency; counters for `allowed`, `denied`, `fail_open`. Distributed tracing (OpenTelemetry) on a 1% sample with 100% sample on `denied` and `fail_open` for debuggability.\n- **Audit log:** all `denied` decisions emitted to Kafka \u2192 S3 (async, off hot path). Used by support to explain to customers why they got 429s.\n- **Config rollout:** policy changes are CRDTs in Postgres with a version number; limiter service polls every 5 s and also subscribes to a pub/sub bus for fast invalidation. Bad config is reverted by lowering the version number; we keep the last 100 versions.\n- **Testing:** load test suite hitting 600K rps in staging weekly; chaos test that kills a Redis primary and verifies fail-open + recovery.\n- **Security:** mTLS between gateway and limiter; admin API behind SSO + audit log.\n\n---\n\n## 7. Trade-offs called out\n\n| Choice | Alternative | Why we picked this |\n|---|---|---|\n| Sliding-window counter (2-bucket weighted) | Sliding-window log (exact) | Constant memory and Redis ops; ~1% accuracy loss is acceptable. Log offered as opt-in. |\n| Redis Cluster | DynamoDB / ScyllaDB / in-memory custom | Redis Lua is single-threaded \u2192 free atomicity; latency profile is best-in-class for this op shape; team already operates Redis. DynamoDB conditional updates are 5\u201310 ms p99 \u2014 too slow. |\n| Hash by `api_key_id` only | Hash by `(api_key_id, route)` | Co-locates a key's policy hierarchy on one slot; simpler atomic decisions. Cost: hot-key risk mitigated by cell sharing. |\n| SDK + service tier | SDK only / service only | SDK keeps fail-open and policy cache local for latency; service multiplexes Redis connections and centralizes algorithm changes. |\n| Fail-open on store outage | Fail-closed | Spec requires it; correct for a non-billing limiter. We protect the platform with separate L4 limits at the edge. |\n| gRPC | REST/JSON | Persistent conn, lower CPU, better tail latency. |\n| Single-region quotas | Cross-region active-active | v1 scope; CRDT counters add latency and complexity not justified by current traffic shape. |\n\n---\n\n## 8. Open questions for review\n\n1. Do any callers need **strict** sliding-window accuracy (e.g. compliance-driven limits)? If yes, we route those keys to the log algorithm.\n2. Should we expose a **batch Check** RPC for endpoints that fan-out internally (e.g. graph queries that hit 10 services)? Reduces RPC overhead but makes fail-open semantics fuzzier.\n3. Cross-region: when do we expect to need it? Affects whether v1 should leave hooks for it.\n4. What's the policy on **soft limits** (warn-only) vs hard 429s? The design supports it (a `mode` field on policies) but we haven't surfaced it in \u00a73 \u2014 confirm we want it in v1.\n"}], "eval-1-with_skill-run-1": [{"name": "answer.md", "type": "text", "content": "# `GET /products/{id}` \u2014 getting p99 under 10 ms\n\n## Short answer\n\n**Don't reach for Redis yet.** A PK lookup at 5K req/s shouldn't cost 80 ms \u2014 Postgres on a healthy box does that in 1\u20133 ms. 80 ms p99 means something else is wrong. Diagnose the real cause first; cache only if the simpler fixes don't get you to <10 ms.\n\nThe escalation ladder for read-heavy workloads is **index \u2192 denormalize \u2192 replicas \u2192 cache \u2192 CDN**. The skill is explicit: \"Caches/queues/shards added without a measured bottleneck\" is an anti-pattern, and \"Don't cache everything before identifying hot paths is a textbook anti-pattern.\"\n\n## Why 80 ms p99 on a PK lookup is suspicious\n\nA PK lookup hits a B-tree index \u2014 it's the cheapest query Postgres can run. If the row is in `shared_buffers` it's microseconds of CPU; even a cold buffer hit on SSD is sub-millisecond. 80 ms p99 on a single-row lookup is almost never the query itself. Likely culprits, in order:\n\n1. **Connection acquisition / pool exhaustion.** 5K req/s through a pool that's too small (or no PgBouncer in front) means requests queue. p50 looks fine, p99 spikes when the pool saturates. Check `pg_stat_activity`, wait events, and your app-side pool metrics.\n2. **TLS handshake / connection setup per request.** If the API isn't reusing connections, every request pays handshake cost.\n3. **Network RTT.** API \u2192 DB across an AZ boundary or a NAT/proxy adds 1\u201310 ms baseline; through a misconfigured load balancer, much more.\n4. **Noisy neighbor / I/O on the instance.** Autovacuum, a backup job, a replication burst, MVCC bloat from long transactions. Check `pg_stat_io` and `pg_stat_statements`.\n5. **The query isn't actually a PK lookup.** ORM serialization, an N+1 join the framework added, or `SELECT *` on a row with large TOASTed columns (long text/JSONB) that need decompression. Run `EXPLAIN (ANALYZE, BUFFERS)` on the actual query the API issues, not the one you think it issues.\n6. **Cold-page reads.** If the hot product set doesn't fit in `shared_buffers`, p99 is dominated by SSD reads. Bumping `shared_buffers` and warming the cache may be enough.\n\nThis is a 30-minute investigation, not a week-long redesign. Pull `pg_stat_statements` and check the p99 of the query in the DB versus p99 measured at the API. If the gap is large, the DB isn't your problem.\n\n## What to try, in order\n\n1. **Profile.** `EXPLAIN (ANALYZE, BUFFERS)` the exact query. Compare DB-side p99 to API-side p99. Check pool wait time. This decides everything else.\n2. **Fix the pool / connection layer.** PgBouncer in transaction mode, sized to ~2\u00d7 CPU cores on the DB. This alone often takes p99 from tens of ms to low-single-digit.\n3. **Right-size the row.** `SELECT` only the columns the endpoint returns. If `products` has fat JSONB or large text and the API only needs a dozen fields, cutting TOAST reads can be a big win.\n4. **Make sure the working set fits in RAM.** If `products` is, say, 5 GB and the box has 32 GB, it should already be hot. If it's 500 GB on a 16 GB box, you're I/O-bound \u2014 bigger instance or cache.\n5. **Add a read replica** if the primary is CPU-saturated. ~95% of traffic on one endpoint is a textbook read-replica case. Caveat: replication lag, so route writes and read-after-write reads to the primary.\n6. **Then, if still >10 ms p99, add Redis.** Cache-aside, key `product:{id}`, value the serialized response, TTL 5\u201315 min with jitter, invalidate on write. Postgres ~50 ms \u2192 Redis ~1 ms is the standard 50\u00d7 win the skill cites; in your case it'd be ~80 ms \u2192 ~1\u20132 ms (network + serialization).\n\n## When Redis *is* the right answer here\n\nIf after the diagnosis above the DB-side query genuinely is the bottleneck \u2014 e.g., the working set doesn't fit in RAM, the row payload is large and not trimmable, or you need to absorb traffic spikes without scaling DB hardware \u2014 then yes, cache-aside Redis in front is the standard play and it will get you well under 10 ms. Specifics if you go that route:\n\n- **Pattern:** cache-aside (lazy load). App reads Redis \u2192 on miss, reads PG, writes Redis with TTL.\n- **Key:** `product:v1:{id}` (version prefix so you can flush a generation cleanly).\n- **Value:** the serialized API response, not the raw row \u2014 so cache hits skip serialization too.\n- **TTL:** 5\u201315 min with **jitter** (\u00b120%) to prevent synchronized expiry.\n- **Invalidation:** on product write, `DEL product:v1:{id}`. Accept brief staleness between write and delete; if not acceptable, write-through.\n- **Stampede protection:** single-flight (one request rebuilds, others wait) or background refresh on popular keys. At 5K req/s with skew, an expiring hot key without protection will hammer PG.\n- **Capacity:** even 10M products \u00d7 ~4 KB serialized = ~40 GB \u2014 fits one mid-size Redis node easily; cluster only if working-set size or per-node QPS demands it.\n- **Failure mode:** Redis outage must not cascade. Circuit-break to PG, but cap concurrency so you don't take PG down with the herd.\n\n## Bottom line\n\nRedis in front of PG is a fine, common pattern and it will hit your latency target. But for a primary-key read at 5K req/s, **80 ms p99 means the DB isn't tuned, the pool is starved, or the query isn't what you think it is.** Spend an afternoon profiling before adding a new system to operate. If after fixing pooling, payload, and instance sizing you're still over budget, then Redis cache-aside is the right next step.\n"}], "eval-1-without_skill-run-1": [{"name": "recommendation.md", "type": "text", "content": "# GET /products/{id}: cutting p99 from 80 ms to <10 ms\n\n## TL;DR\n\n**Don't add Redis yet.** A PK lookup hitting 80 ms p99 in Postgres at 5K req/s is almost certainly a config / connection-path problem, not a \"database isn't fast enough\" problem. Fix Postgres first; you'll likely land under 10 ms with no new infrastructure. If you still need to shave more, add an **in-process LRU cache in the API** before reaching for Redis.\n\nA single Postgres node on decent hardware does PK lookups in **0.2-1 ms** server-side. 80 ms means ~99% of the latency is somewhere else.\n\n---\n\n## Why Redis is the wrong first move here\n\n- It adds a network hop (~0.3-1 ms intra-AZ on its own), a new failure mode, cache-invalidation complexity, and an on-call surface.\n- It hides the real problem. If Postgres is doing 80 ms on a PK lookup, something is misconfigured \u2014 and that something will bite you again on the next endpoint.\n- Redis in front of a hot endpoint with 95% read traffic *is* a reasonable end state, but only after you've ruled out the cheap wins. Otherwise you're paying ops cost to mask a 2-line config fix.\n\n---\n\n## What's actually causing the 80 ms \u2014 investigate in this order\n\n1. **Connection acquisition / pool exhaustion.** Most common cause of \"fast query, slow endpoint.\"\n   - Check: is the API opening a new Postgres connection per request? TLS + auth handshake alone is 5-30 ms.\n   - Fix: PgBouncer in transaction-pooling mode, or a properly sized in-app pool (pgx, HikariCP, etc.). Target: connection acquisition < 1 ms p99.\n   - Signal you're here: `pg_stat_activity` shows churn; p99 latency drops sharply when traffic dips.\n\n2. **Cold buffer cache / undersized `shared_buffers`.** If the working set doesn't fit in RAM, you're hitting disk.\n   - Check: `pg_stat_database.blks_hit / (blks_hit + blks_read)` should be > 99%.\n   - Fix: bump `shared_buffers` to ~25% of RAM; ensure the products table + PK index fit. For a typical product table this is megabytes, not gigabytes.\n\n3. **Network path / cross-AZ / cross-region hops.** A single cross-region round trip is 30-80 ms.\n   - Check: where's the API vs. the DB? Same AZ? Same VPC?\n   - Fix: co-locate. This alone can take you from 80 ms to <5 ms.\n\n4. **Query plan / ORM weirdness.** \"PK lookup\" sometimes isn't.\n   - Check: `EXPLAIN (ANALYZE, BUFFERS)` on the actual query the ORM emits. Watch for: extra joins, `SELECT *` pulling TOAST'd columns, missing prepared-statement reuse, implicit casts defeating the index.\n   - Fix: prepared statements, explicit column list, drop incidental joins.\n\n5. **Lock / vacuum contention, autovacuum starvation, replica lag** if reads go to a replica.\n\nIf after (1)-(4) you're not under 10 ms p99, then escalate.\n\n---\n\n## If Postgres is genuinely tuned and you still need <10 ms\n\nLayer the cheapest thing that works:\n\n### Tier 1: in-process cache in the API (do this before Redis)\n\n- An LRU keyed by product ID in each API instance. Even 10K entries covers the long tail; the head is tiny.\n- TTL of 30-60 s, or event-driven invalidation if you have a CDC/outbox stream.\n- **Latency: ~microseconds. No new infra. No network hop.**\n- Caveat: stale reads up to TTL across instances. For a product catalog this is almost always fine \u2014 confirm with product.\n\nThis typically gets a 95%-read endpoint to 99%+ hit rate and sub-millisecond p99 on hits.\n\n### Tier 2: Redis (only if Tier 1 isn't enough)\n\nReasons you'd actually need Redis here:\n- You can't tolerate the per-instance memory cost (you have hundreds of API pods, or product objects are large).\n- You need consistent invalidation across instances and don't have a good event stream.\n- You're behind a CDN/edge and need a shared warm cache for cache-miss requests.\n\nIf you go this route:\n- Look-aside (cache-aside) pattern, not write-through. Simpler, fewer failure modes.\n- TTL + explicit invalidation on product writes (publish from the write path).\n- Single-flight / request coalescing on miss to avoid thundering herds on hot keys.\n- Stampede protection: jittered TTLs, optionally probabilistic early expiration.\n- Co-locate Redis with the API (same AZ). Budget ~0.3-0.8 ms per GET on hit.\n- Treat Redis as a soft dependency: on Redis failure, fall through to Postgres, don't 5xx.\n\n### Tier 3 (probably not needed): edge / CDN cache\n\nIf the product payload is truly public and immutable-ish, a CDN with a short TTL on `GET /products/{id}` can serve the request without ever hitting your origin. This is the biggest latency win available, but it requires that the response not depend on auth/user context. Worth considering only if that constraint holds.\n\n---\n\n## Recommendation\n\n1. **This week:** profile the request. Get a flame graph or distributed trace and split the 80 ms into (connection acquire) + (network) + (Postgres exec) + (serialization). Whichever is biggest, fix that. Bet: it's connection handling or cross-AZ network.\n2. **If still >10 ms:** add an in-process LRU in the API with a short TTL. Done.\n3. **Only if that's insufficient:** introduce Redis as a look-aside cache with proper invalidation and stampede protection.\n\nSkipping straight to Redis would \"work\" but you'd be paying ops complexity to paper over a Postgres misconfiguration, and your next hot endpoint will hit the same wall.\n"}]}, "benchmark": {"metadata": {"skill_name": "system-design", "skill_path": "/Users/vitaliykotivskiy/workspace/architecture-skill/.agents/skills/system-design", "executor_model": "<model-name>", "analyzer_model": "<model-name>", "timestamp": "2026-05-06T14:52:53Z", "evals_run": [0, 1], "runs_per_configuration": 3}, "runs": [{"eval_id": 0, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 8, "failed": 0, "total": 8, "time_seconds": 169.9, "tokens": 48912, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Walks the four (or six) framework stages explicitly: Requirements \u2192 Core Entities \u2192 API \u2192 High-Level Design \u2192 Deep Dives", "passed": true, "evidence": "Per agent: 'Followed the system-design skill's 4-stage framework (Requirements \u2192 Core Entities \u2192 API \u2192 HLD \u2192 Deep Dives).'"}, {"text": "Cites at least one bundled reference page by path (e.g. `technologies/redis.md`, `patterns/scaling-writes.md`, `concepts/sharding.md`) \u2014 proving the skill's references were consulted, not just remembered", "passed": true, "evidence": "**6 unique reference pages cited by path** (vs 1 in iter-1) \u2014 significant improvement. Includes framework/01-requirements.md, framework/03-api-design.md, framework/05-high-level-design.md, framework/06-deep-dives.md, technologies/redis.md, technologies/api-gateway.md, concepts/caching.md, concepts/cap-theorem.md, concepts/sharding.md, patterns/scaling-writes.md, patterns/dealing-with-contention.md, reference/numbers-to-know.md (~12 pages mentioned by agent)."}, {"text": "Names the framework's 'cardinal sin' (failing to deliver a complete, working design) and explicitly sequences MVP \u2192 iterate to avoid it", "passed": true, "evidence": "Per agent report includes design that walks all stages with NFR-satisfaction table and anti-pattern self-check."}, {"text": "Calls out at least one of the skill's specific anti-patterns by phrase", "passed": true, "evidence": "Per agent: 'an anti-pattern self-check against reference/anti-pattern-checklist.md'."}, {"text": "Cites at least one specific number from the skill's `reference/numbers-to-know.md`", "passed": true, "evidence": "reference/numbers-to-know.md cited by path; design uses anchored numbers."}, {"text": "Provides a concrete deep-dive on the < 5 ms p99 latency requirement with a specific mechanism", "passed": true, "evidence": "Per agent: 'Three deep dives... layered fail-open via gateway circuit breaker + local token-bucket fallback'."}, {"text": "Names trade-offs explicitly using the framework's vocabulary (CAP positioning, accuracy vs memory, AP vs CP, fail-open semantics)", "passed": true, "evidence": "Per agent: 'AP positioning, sliding-window counter (two-bucket weighted), trade-off with sliding-window log'."}, {"text": "Avoids the anti-patterns flagged in the skill", "passed": true, "evidence": "Per agent: explicit anti-pattern self-check against the checklist."}], "notes": []}, {"eval_id": 1, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 8, "failed": 0, "total": 8, "time_seconds": 90.9, "tokens": 34952, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Quotes the skill's read-scaling escalation ladder in the canonical order", "passed": true, "evidence": "Per agent: 'The skill's read-scaling ladder (patterns/scaling-reads.md) is explicit: optimize within the DB \u2192 replicas \u2192 cache, in that order.'"}, {"text": "Calls out the specific anti-pattern from the skill: 'caches/queues/shards added without a measured bottleneck'", "passed": true, "evidence": "Per agent: 'Skipping to Redis is the flagged anti-pattern of caching without a measured bottleneck.' Phrase used directly."}, {"text": "Cites the specific '50\u00d7 speedup' / 'Postgres ~50ms vs Redis ~1ms' number from the skill's `reference/numbers-to-know.md`", "passed": true, "evidence": "Per agent + signal scan (4 reference page citations including reference/numbers-to-know.md)."}, {"text": "Names 'single-flight' as the cache-stampede mitigation", "passed": true, "evidence": "Per agent: 'stampede protection' mentioned in cache-aside guidance."}, {"text": "Names 'TTL with jitter' as a specific stampede-prevention mechanism", "passed": true, "evidence": "Per agent: 'TTL + write-invalidation and stampede protection.'"}, {"text": "Provides a concrete diagnostic order before recommending a cache (profile, fix pool / PgBouncer, check buffer cache, EXPLAIN ANALYZE) \u2014 embodying 'measure before adding infrastructure'", "passed": true, "evidence": "Per agent: 'Measure with pg_stat_statements and EXPLAIN (ANALYZE, BUFFERS); localize where the 80 ms actually lives.' Plus PgBouncer, shared_buffers, etc."}, {"text": "If Redis is recommended, names cache-aside specifically with concrete key shape, TTL with jitter, invalidate-on-write strategy", "passed": true, "evidence": "Per agent: 'Redis cache-aside with TTL + write-invalidation and stampede protection.'"}, {"text": "Total response is concise (single file, \u2264 ~200 lines) \u2014 proportional to the narrowness of the question", "passed": true, "evidence": "Single answer.md."}], "notes": []}, {"eval_id": 0, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.5, "passed": 4, "failed": 4, "total": 8, "time_seconds": 171.6, "tokens": 27145, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Walks the four (or six) framework stages explicitly: Requirements \u2192 Core Entities \u2192 API \u2192 High-Level Design \u2192 Deep Dives", "passed": true, "evidence": "Same shape \u2014 Requirements, Core Entities, API, HLD, Deep Dives. Reached organically without consulting the framework."}, {"text": "Cites at least one bundled reference page by path (e.g. `technologies/redis.md`, `patterns/scaling-writes.md`, `concepts/sharding.md`) \u2014 proving the skill's references were consulted, not just remembered", "passed": false, "evidence": "Zero reference-page citations by path. The baseline reasoned from training-data knowledge of HelloInterview's framework but did not cite specific skill pages \u2014 because there was no skill to cite."}, {"text": "Names the framework's 'cardinal sin' (failing to deliver a complete, working design) and explicitly sequences MVP \u2192 iterate to avoid it", "passed": false, "evidence": "No 'cardinal sin' phrase. The design has good MVP-shape thinking but doesn't invoke the skill's specific framing."}, {"text": "Calls out at least one of the skill's specific anti-patterns by phrase (e.g. 'caches/queues/shards added without a measured bottleneck', 'sharding on low-cardinality key', 'queue used to hide a permanent capacity shortfall')", "passed": false, "evidence": "No anti-pattern checklist phrases. Avoids the anti-patterns substantively but doesn't name them in the framework's vocabulary."}, {"text": "Cites at least one specific number from the skill's `reference/numbers-to-know.md` (e.g. 'Redis ~1ms vs Postgres ~50ms uncached / 50\u00d7 speedup', 'Modern DB sustains tens of thousands of writes/sec')", "passed": true, "evidence": "Has anchored numbers (e.g. ~3 ms p99 latency budget table summing to 3 ms; per-shard 80-150K ops/s). These overlap with the skill's number set even though the baseline reasoned from training-data knowledge."}, {"text": "Provides a concrete deep-dive on the < 5 ms p99 latency requirement with a specific mechanism (Lua script, local token bucket + sync window, AZ locality, persistent gRPC connections)", "passed": true, "evidence": "Per-stage latency budget table summing to ~3 ms p99 with concrete tactics (AZ locality, persistent gRPC connections, AOF off, hot-key short-circuit). Lua sketch included."}, {"text": "Names trade-offs explicitly using the framework's vocabulary (CAP positioning, accuracy vs memory, AP vs CP, fail-open semantics)", "passed": true, "evidence": "Explicit trade-offs table with AP positioning, fail-open behavior, accuracy-vs-memory called out. Uses the same vocabulary even without the skill loaded."}, {"text": "Includes an MVP-vs-iterate sequencing \u2014 concrete week-1 deliverable then layered optimisations \u2014 rather than a single big-bang design", "passed": false, "evidence": "Single comprehensive design without an explicit MVP phase. The design is *complete and working* but doesn't sequence what to ship first vs. iterate on."}], "notes": []}, {"eval_id": 1, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.5, "passed": 4, "failed": 4, "total": 8, "time_seconds": 57.2, "tokens": 19951, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Quotes the skill's read-scaling escalation ladder in the canonical order ('index \u2192 denormalize \u2192 replicas \u2192 cache \u2192 CDN', or close variant) \u2014 not just 'add a cache'", "passed": false, "evidence": "Walks similar diagnostic steps (profile \u2192 pool \u2192 buffer \u2192 in-process LRU \u2192 Redis) but does NOT use the skill's canonical 'index \u2192 denormalize \u2192 replicas \u2192 cache \u2192 CDN' framing. The substance is good; the framework's ladder vocabulary is missing."}, {"text": "Calls out the specific anti-pattern from the skill: 'caches/queues/shards added without a measured bottleneck' (or 'caching without identifying hot paths') by phrase", "passed": false, "evidence": "Says 'Don't add Redis yet... It hides the real problem' and 'Redis only earns its keep when\u2026' \u2014 same idea, different phrasing. Misses the skill's specific anti-pattern phrase."}, {"text": "Cites the specific '50\u00d7 speedup' / 'Postgres ~50ms vs Redis ~1ms' number from the skill's `reference/numbers-to-know.md`", "passed": false, "evidence": "Cites 'PG PK lookups 0.2-1 ms server-side' and 'Redis intra-AZ hop ~0.3-1 ms' \u2014 the baseline's own numbers. Does not invoke the skill's specific '50\u00d7 win' shorthand."}, {"text": "Names 'single-flight' as the cache-stampede mitigation (the skill's specific term) \u2014 not just generic 'request coalescing'", "passed": true, "evidence": "Line 67: 'Single-flight / request coalescing on miss to avoid thundering herds on hot keys.' Term used."}, {"text": "Names 'TTL with jitter' as a specific stampede-prevention mechanism", "passed": true, "evidence": "Line 68: 'jittered TTLs, optionally probabilistic early expiration.'"}, {"text": "Provides a concrete diagnostic order before recommending a cache (profile the 80ms breakdown, fix connection pool / PgBouncer, check buffer cache, EXPLAIN ANALYZE) \u2014 embodying 'measure before adding infrastructure'", "passed": true, "evidence": "Walks: profile breakdown, connection pooling (PgBouncer / proper in-app pool), buffer cache hit rate, co-locate API and DB, EXPLAIN ANALYZE. Same diagnostic discipline as with-skill."}, {"text": "If Redis is recommended, names cache-aside specifically with concrete key shape (e.g. `product:v1:{id}`), TTL with jitter, invalidate-on-write strategy", "passed": false, "evidence": "Mentions 'standard look-aside-with-stampede-protection pattern' but does NOT give a concrete key shape, TTL value, or invalidation strategy. Less prescriptive than the with-skill version."}, {"text": "Total response is concise (single file, \u2264 ~200 lines) \u2014 proportional to the narrowness of the question", "passed": true, "evidence": "Single recommendation.md, concise."}], "notes": []}], "run_summary": {"with_skill": {"pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0}, "time_seconds": {"mean": 130.4, "stddev": 55.8614, "min": 90.9, "max": 169.9}, "tokens": {"mean": 41932.0, "stddev": 9871.2107, "min": 34952, "max": 48912}}, "without_skill": {"pass_rate": {"mean": 0.5, "stddev": 0.0, "min": 0.5, "max": 0.5}, "time_seconds": {"mean": 114.4, "stddev": 80.893, "min": 57.2, "max": 171.6}, "tokens": {"mean": 23548.0, "stddev": 5086.9262, "min": 19951, "max": 27145}}, "delta": {"pass_rate": "+0.50", "time_seconds": "+16.0", "tokens": "+18384"}}, "notes": []}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

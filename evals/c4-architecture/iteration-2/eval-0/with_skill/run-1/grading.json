@@ -1,0 +1,51 @@
+{
+  "expectations": [
+    {
+      "text": "Produces a C4 Level 1 (Context) diagram showing the system, customer, and external systems (Stripe, Auth0)",
+      "passed": true,
+      "evidence": "01-context.md uses C4Context block. Customer, platform, Auth0/Stripe shown."
+    },
+    {
+      "text": "Produces a C4 Level 2 (Container) diagram showing SPA, gateway, the three services, their datastores, and Kafka topics (not a single 'Kafka' container)",
+      "passed": true,
+      "evidence": "02-container.md uses C4Container. 10 ContainerQueue mentions across diagrams (Kafka topics individual, not single box). Per agent: 'Kafka modelled as three individual ContainerQueue topics.'"
+    },
+    {
+      "text": "Kafka is shown as individual topics \u2014 not a single 'Kafka' box",
+      "passed": true,
+      "evidence": "Per agent + grep: 3 individual ContainerQueue topics (orders.events, payments.events, inventory.events)."
+    },
+    {
+      "text": "Diagrams use Mermaid C4 syntax (C4Context / C4Container / C4Component blocks) \u2014 not free-form ASCII or PlantUML",
+      "passed": true,
+      "evidence": "4 C4 Mermaid blocks across 4 diagram files (Context / Container / Component-Orders / Dynamic)."
+    },
+    {
+      "text": "Every relationship has an action-verb label and (where applicable) a technology label",
+      "passed": true,
+      "evidence": "Per agent: 'Unidirectional arrows with action-verb labels and tech labels (HTTPS, Kafka, JDBC, OIDC, JWKS).'"
+    },
+    {
+      "text": "Includes a brief explanatory README explaining the diagram set, audience, and which levels were intentionally omitted/included with reasons",
+      "passed": true,
+      "evidence": "docs/architecture/README.md with 'Scope decisions' section listing what was produced/omitted with reasons."
+    },
+    {
+      "text": "Does NOT generate every C4 level indiscriminately \u2014 Component (L3) and Deployment (L4) are produced only if there's a stated reason; if produced, each must add value beyond the Container diagram",
+      "passed": true,
+      "evidence": "L3 produced only for Orders (the orchestrator \u2014 explicitly justified); L3 for Payments/Inventory/Gateway skipped with rationale; L4 Deployment skipped with rationale ('no infra decided yet \u2014 speculative diagram would mislead onboarding')."
+    },
+    {
+      "text": "Contains at least one Dynamic / request-flow diagram for the order-placement flow",
+      "passed": true,
+      "evidence": "04-dynamic-place-order.md uses C4Dynamic with numbered place-order flow."
+    }
+  ],
+  "_iter2_note": "Output now under docs/architecture/diagrams/ \u2014 the new fallback path after Pastorix-strip. Previously was at architecture/context.md per Pastorix conventions.",
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 8,
+    "failed": 0,
+    "total": 8
+  }
+}

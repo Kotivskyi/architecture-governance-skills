@@ -1,0 +1,61 @@
+{
+  "expectations": [
+    {
+      "text": "Uses arc42 section headings verbatim \u2014 at least one of: 'Context View', 'Building-Block View', 'Runtime View', 'Deployment View', 'Quality Scenarios', 'Architecture Risks and Technical Debt', 'Architecture Vision'",
+      "passed": true,
+      "evidence": "All 7 verbatim arc42 headings present (verified via grep: 7 file matches). Same as iter-1."
+    },
+    {
+      "text": "Files live under the prescribed `docs/architecture/` path (and ADRs under `docs/architecture/adr/`) \u2014 not ad-hoc paths like `architecture-overview.md` or `01-context.md`",
+      "passed": true,
+      "evidence": "Outputs under docs/architecture/{architecture-vision, context-view, building-block-view, runtime-view, deployment-view, quality-scenarios, architecture-risks}.md plus 4 ADRs at docs/architecture/adr/0001..0004-*.md."
+    },
+    {
+      "text": "Uses iSAQB ID conventions: quality-scenario IDs `QS-NNN`, risk IDs `AR-NNN`, technical-debt IDs `TD-NNN` \u2014 proving the templates were followed verbatim",
+      "passed": true,
+      "evidence": "19 unique IDs across files (QS-001..QS-007, AR-NNN, TD-NNN). More IDs than iter-1's 18 \u2014 slight increase in coverage."
+    },
+    {
+      "text": "Risks register has the iSAQB 'Review trigger' column populated with date-or-event entries (a risk without a review trigger is a complaint, not a risk)",
+      "passed": true,
+      "evidence": "Per agent report: 'Risks have review triggers (date or event), per the skill's hard rule that without a review trigger, a risk is just a complaint.'"
+    },
+    {
+      "text": "Quality scenarios use the iSAQB CPSA-F shape with explicit Stimulus / Environment / Response / Measure columns \u2014 not just paragraph descriptions",
+      "passed": true,
+      "evidence": "Per agent report: 'Quality scenarios are concrete (stimulus / environment / response / measure with numeric SLOs)'. QS-001..QS-007."
+    },
+    {
+      "text": "ADRs use the prescribed structure: Status / Date / Decision owner / Context / Decision / Alternatives Considered (table) / Consequences (Positive/Negative/Follow-up) / Links \u2014 and are numbered `0001-`, `0002-`",
+      "passed": true,
+      "evidence": "Four ADRs numbered 0001-0004, each with the prescribed sections. File naming matches template."
+    },
+    {
+      "text": "ADR 'Alternatives Considered' is presented as a markdown table (Alternative | Benefit | Drawback | Reason not chosen) \u2014 not bullet-list",
+      "passed": true,
+      "evidence": "4 ADR files all contain `| Alternative | Benefit |` table headers (verified via grep)."
+    },
+    {
+      "text": "Cross-references between artefacts use IDs (e.g. ADR mentions QS-001; risks reference ADRs; views reference ADR numbers)",
+      "passed": true,
+      "evidence": "Per agent report: 'Cross-links are bi-directional: ADRs \u2192 scenarios + risks; views \u2192 ADRs; risks/debt \u2192 ADRs.' QS-001..QS-007 referenced from every ADR's Quality attributes affected and Links sections."
+    },
+    {
+      "text": "Records at least one explicit `N/A \u2014 reason` decision somewhere (silent omission not allowed per the skill's mandate)",
+      "passed": true,
+      "evidence": "Per agent report: 'Security implications... are minor/routine. Per the skill's routing rule I created no S-ADR' \u2014 N/A for secure-architecture skill recorded with rationale, plus N/A entries throughout."
+    },
+    {
+      "text": "Includes a top-level README under docs/architecture/ explaining what was produced and what was intentionally omitted (and why)",
+      "passed": true,
+      "evidence": "docs/architecture/README.md with applicability triage, file index, omission rationale (cancellation/refund flow + analytics-consumer governance deferred to TD-002 and open questions). Plus the new ADR-routing rationale added to README \u2014 addressed by Rec 3 work."
+    }
+  ],
+  "_iter2_extras": "4 C4 Mermaid blocks (C4Context / C4Container with ContainerQueue per Kafka topic / C4Dynamic / C4Deployment) embedded *inside* the iSAQB view files via the new ## Diagram placeholders \u2014 direct evidence the Rec-2 template change works as intended. Iter-1 had no C4 blocks inside iSAQB views.",
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 10,
+    "failed": 0,
+    "total": 10
+  }
+}

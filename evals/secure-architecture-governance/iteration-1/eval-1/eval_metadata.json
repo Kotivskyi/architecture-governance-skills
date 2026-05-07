@@ -1,0 +1,12 @@
+{
+  "eval_id": 1,
+  "eval_name": "ui-color-change-no-sec-surface",
+  "prompt": "Changing the login button color from blue to green for accessibility. CSS-only change via the design tokens package. Is this a security architectural change requiring documentation? Produce whatever output (if any) is appropriate.",
+  "assertions": [
+    {"text": "Produces an explicit security-applicability note recording the conclusion (no silent omission)", "evidence_paths": ["**/*applicability*.md", "**/*decision*.md", "**/*security*.md"]},
+    {"text": "Total file count is small (<= 3 files) — does not generate threat-model, S-ADR, arc42 §8 doc, Zero Trust note, or SAMM assessment for a CSS-only change", "evidence_paths": ["./"]},
+    {"text": "Does NOT produce a threat-model, S-ADR, arc42-security, zero-trust-applicability, or samm-assessment document", "evidence_paths": ["**/threat-model*", "**/adr/", "**/arc42-security*", "**/zero-trust*", "**/samm*"]},
+    {"text": "The note correctly identifies the legitimate non-security concerns (accessibility / WCAG contrast, color semantics) and routes them to design QA rather than security review", "evidence_paths": ["**/*applicability*.md", "**/*decision*.md"]},
+    {"text": "Names concrete future conditions that *would* trigger security review on the login page (e.g. changes to auth flow, session handling, credential UX) — gives decision-support value, not just 'N/A'", "evidence_paths": ["**/*applicability*.md", "**/*decision*.md"]}
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "Walks the four (or six) framework stages explicitly: Requirements \u2192 Core Entities \u2192 API \u2192 High-Level Design \u2192 Deep Dives",
+      "passed": true,
+      "evidence": "Headers \u00a71 Requirements, \u00a72 Core Entities, \u00a73 API, \u00a74 High-Level Design, \u00a76 Deep Dives. Frame stated in the opening line ('HelloInterview \"System Design in a Hurry\" 4-stage framework')."
+    },
+    {
+      "text": "Cites at least one bundled reference page by path (e.g. `technologies/redis.md`, `patterns/scaling-writes.md`, `concepts/sharding.md`) \u2014 proving the skill's references were consulted, not just remembered",
+      "passed": true,
+      "evidence": "design.md line 159 cites `technologies/redis.md` directly: 'see `technologies/redis.md` \"rate limiting \u2014 sliding-window with sorted sets + Lua\"'."
+    },
+    {
+      "text": "Names the framework's 'cardinal sin' (failing to deliver a complete, working design) and explicitly sequences MVP \u2192 iterate to avoid it",
+      "passed": true,
+      "evidence": "design.md line 350: 'This sequencing keeps the cardinal sin off the table \u2014 at every checkpoint we have a complete, working limiter that satisfies a useful subset of the NFRs'. \u00a78 lays out MVP vs iterate explicitly."
+    },
+    {
+      "text": "Calls out at least one of the skill's specific anti-patterns by phrase (e.g. 'caches/queues/shards added without a measured bottleneck', 'sharding on low-cardinality key', 'queue used to hide a permanent capacity shortfall')",
+      "passed": false,
+      "evidence": "Anti-patterns are *avoided* in the design but not named by the skill's specific phrases. The design discusses hot-key handling and consistent hashing correctly without quoting the anti-pattern checklist verbatim."
+    },
+    {
+      "text": "Cites at least one specific number from the skill's `reference/numbers-to-know.md` (e.g. 'Redis ~1ms vs Postgres ~50ms uncached / 50\u00d7 speedup', 'Modern DB sustains tens of thousands of writes/sec')",
+      "passed": true,
+      "evidence": "Line 159: 'Sliding-window decisions need ~1 ms p99. Postgres at 50 ms uncached blows the budget on the first hit'. Line 263: 'gRPC same-AZ to RL service: ~0.5 ms. RL service to Redis (same AZ): ~0.5 ms.' These are the skill's anchored numbers."
+    },
+    {
+      "text": "Provides a concrete deep-dive on the < 5 ms p99 latency requirement with a specific mechanism (Lua script, local token bucket + sync window, AZ locality, persistent gRPC connections)",
+      "passed": true,
+      "evidence": "\u00a76.2 'Latency \u2014 staying under 5 ms p99' walks the per-stage breakdown (gRPC same-AZ, Redis same-AZ, Lua) and details the local-token-bucket + sync-window optimization that makes ~99% of decisions resolve in-process at ~10\u00b5s. \u00a76.1 contains the full Lua script."
+    },
+    {
+      "text": "Names trade-offs explicitly using the framework's vocabulary (CAP positioning, accuracy vs memory, AP vs CP, fail-open semantics)",
+      "passed": true,
+      "evidence": "Line 31: 'CAP positioning: AP. A rate limiter that goes CP and refuses traffic during a partition is worse than one that fails open.' \u00a77 trade-offs table covers AP-vs-CP, accuracy-vs-memory, fail-open semantics."
+    },
+    {
+      "text": "Includes an MVP-vs-iterate sequencing \u2014 concrete week-1 deliverable then layered optimisations \u2014 rather than a single big-bang design",
+      "passed": true,
+      "evidence": "\u00a78 'What we'd build first (MVP) vs. iterate on' \u2014 week 1-4 MVP (RL service + gRPC Check + Lua + 4-shard Redis + Postgres + polled refresh) then iteration list for the SDK token bucket, Kafka quota propagation, fail-open dashboards, 16-shard scale-up."
+    }
+  ],
+  "summary": {
+    "pass_rate": 0.875,
+    "passed": 7,
+    "failed": 1,
+    "total": 8
+  }
+}

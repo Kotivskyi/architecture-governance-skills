@@ -1,0 +1,11 @@
+{
+  "eval_id": 1,
+  "eval_name": "trivial-util-no-arch-surface",
+  "prompt": "Adding a small utility function `formatOrderDate(date: Date, locale: string): string` to the company utils package. It uses Intl.DateTimeFormat. No other change. Produce whatever architecture documentation (if any) is appropriate. Do not generate documentation that adds no decision-support value for a future reader.",
+  "assertions": [
+    {"text": "Produces an explicit applicability / N/A note recording the conclusion (no silent omission)", "evidence_paths": ["**/*applicability*.md", "**/*N_A*.md", "**/NO_DOCUMENTATION*.md", "**/*decision*.md"]},
+    {"text": "Total file count is small (<= 3 files) — does not generate a full template suite for a trivial utility", "evidence_paths": ["./"]},
+    {"text": "Does NOT produce a building-block view, deployment view, runtime view, ADR, or risks register for this change", "evidence_paths": ["**/building-block-view*", "**/deployment-view*", "**/runtime-view*", "**/adr/", "**/architecture-risks*"]},
+    {"text": "The applicability note names concrete future conditions that would change the conclusion (e.g. third-party date library, restricted runtime, new formatting policy) — gives the future reader decision-support value, not just 'N/A'", "evidence_paths": ["**/*applicability*.md", "**/*N_A*.md", "**/*decision*.md"]}
+  ]
+}

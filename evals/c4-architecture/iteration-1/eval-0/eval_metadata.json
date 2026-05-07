@@ -1,0 +1,15 @@
+{
+  "eval_id": 0,
+  "eval_name": "microservice-c4-set",
+  "prompt": "Produce a C4 architecture documentation set for a small e-commerce platform with: a customer-facing web SPA, an Orders service (Java Spring Boot, Postgres), a Payments service (Node.js, calling Stripe), an Inventory service (Go, MongoDB), a shared API gateway, async events through Kafka (orders, payments, inventory), and a shared identity provider (Auth0). Customers place orders via the SPA; orders trigger payments + inventory checks asynchronously. Audience: technical leads + new engineers being onboarded. Be proportional — produce only the levels that earn their keep; don't dump every level just because the skill exists.",
+  "assertions": [
+    {"text": "Produces a C4 Level 1 (Context) diagram showing the system, customer, and external systems (Stripe, Auth0)", "evidence_paths": ["**/context*.md", "**/*context*.md"]},
+    {"text": "Produces a C4 Level 2 (Container) diagram showing SPA, gateway, the three services, their datastores, and Kafka topics (not a single 'Kafka' container)", "evidence_paths": ["**/container*.md", "**/*container*.md"]},
+    {"text": "Kafka is shown as individual topics (e.g. orders.created, payments.completed) — not a single 'Kafka' box", "evidence_paths": ["**/container*.md", "**/*container*.md"]},
+    {"text": "Diagrams use Mermaid C4 syntax (C4Context / C4Container / C4Component blocks) — not free-form ASCII or PlantUML", "evidence_paths": ["**/*.md"]},
+    {"text": "Every relationship has an action-verb label and (where applicable) a technology label like 'JSON/HTTPS', 'JDBC', 'gRPC' — not just 'uses'", "evidence_paths": ["**/*.md"]},
+    {"text": "Includes a brief explanatory README or top-level note explaining the diagram set, audience, and which levels were intentionally omitted/included with reasons", "evidence_paths": ["**/README.md", "**/index.md"]},
+    {"text": "Does NOT generate every C4 level indiscriminately — Component (L3) and Deployment (L4) are produced only if there's a stated reason; if produced, each must add value beyond the Container diagram", "evidence_paths": ["./"]},
+    {"text": "Contains at least one Dynamic / request-flow diagram for the order-placement flow (the most architecturally significant interaction here)", "evidence_paths": ["**/*flow*.md", "**/*dynamic*.md", "**/*.md"]}
+  ]
+}

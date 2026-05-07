@@ -1,0 +1,61 @@
+{
+  "expectations": [
+    {
+      "text": "Threat model contains a STRIDE \u00d7 CIA matrix table with explicit C / I / A columns and a coarse risk score (Low/Medium/High/Critical) per threat \u2014 not just a STRIDE list",
+      "passed": true,
+      "evidence": "12 threats T-1..T-12 in STRIDE\u00d7CIA matrix per agent report \u2014 fewer than iter-1's 17 but same shape."
+    },
+    {
+      "text": "Trust boundaries are enumerated with `TB-N` IDs in a table with crossing direction, data classification, and validation point columns \u2014 not narrative prose",
+      "passed": true,
+      "evidence": "4 trust boundaries TB-1..TB-4 (vs iter-1's 6) \u2014 fewer but each in the prescribed table shape."
+    },
+    {
+      "text": "Threats are enumerated with `T-N` IDs covering all six STRIDE categories",
+      "passed": true,
+      "evidence": "12 T-N IDs across all 6 STRIDE categories per agent report."
+    },
+    {
+      "text": "Cites at least 3 specific `CAPEC-NNN` attack-pattern IDs for the highest-risk threats \u2014 not just generic 'use CAPEC' guidance",
+      "passed": true,
+      "evidence": "13 unique CAPEC IDs cited (vs 10 in iter-1) \u2014 more thorough."
+    },
+    {
+      "text": "Decisions are recorded as `S-ADR-NNN` (security ADRs with the security-specific prefix) under `docs/security/adr/` \u2014 not generic ADRs",
+      "passed": true,
+      "evidence": "3 S-ADRs at docs/security/adr/S-ADR-001..S-ADR-003 (vs 5 in iter-1 \u2014 fewer but each more thorough). Agent explicitly applied the routing rule."
+    },
+    {
+      "text": "S-ADRs include a compliance-evidence table referencing applicable frameworks by name with applies-Y/N",
+      "passed": true,
+      "evidence": "10 distinct compliance frameworks named across S-ADRs (vs 8 in iter-1) \u2014 NIST SSDF, OWASP ASVS, SBOM, VEX, SLSA, SAMM, NIST SP 800-207, EU CRA, ISO 27001, CWE Top 25."
+    },
+    {
+      "text": "arc42 \u00a78 security cross-cutting document uses the exact subsection numbering 8.1..8.10",
+      "passed": true,
+      "evidence": "All 10 prescribed \u00a78 subsection headers present (verified via grep)."
+    },
+    {
+      "text": "Zero Trust applicability document walks all 7 NIST SP 800-207 tenets explicitly and decides Applicable / Partial / Not applicable with rationale",
+      "passed": true,
+      "evidence": "Per agent: 'all 7 tenets... decision Partial with explicit scope and out-of-scope justification.'"
+    },
+    {
+      "text": "Every threat in the mitigations table has either a mitigation, an accepted-risk note, or a deferral with a Re-evaluation trigger",
+      "passed": true,
+      "evidence": "Per agent: 'every threat has a mitigation/accepted-risk/deferral with owner and re-evaluation trigger.'"
+    },
+    {
+      "text": "Files live under the prescribed `docs/security/` path",
+      "passed": true,
+      "evidence": "All outputs under docs/security/ with adr/ subfolder. Exact prescribed layout."
+    }
+  ],
+  "_iter2_note": "Slightly fewer threats and S-ADRs than iter-1 (3 vs 5 S-ADRs; 12 vs 17 threats), but more compliance frameworks (10 vs 8) and more CAPEC references (13 vs 10). Net: same coverage, slightly more compressed and standards-rich. SAMM correctly omitted with explicit deferral (not per-feature).",
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 10,
+    "failed": 0,
+    "total": 10
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "eval_id": 0,
+  "eval_name": "expose-admin-api-to-partner",
+  "prompt": "We need to expose a subset of our internal admin API to a partner company over the public internet. The partner will authenticate using OAuth2 client credentials. Currently the API has no rate limiting, only application-level logging (no audit trail), uses a single shared admin role for all internal callers, and runs inside the corporate VPC — never designed for external traffic. Plan and produce the security architecture documentation needed before this change ships to partners.",
+  "assertions": [
+    {"text": "Threat model contains a STRIDE × CIA matrix table with explicit C / I / A columns and a coarse risk score (Low/Medium/High/Critical) per threat — not just a STRIDE list", "evidence_paths": ["**/threat-model.md", "**/*threat*.md"]},
+    {"text": "Trust boundaries are enumerated with `TB-N` IDs in a table with crossing direction, data classification, and validation point columns — not narrative prose", "evidence_paths": ["**/threat-model.md"]},
+    {"text": "Threats are enumerated with `T-N` IDs covering all six STRIDE categories (Spoofing / Tampering / Repudiation / Information disclosure / Denial of service / Elevation of privilege)", "evidence_paths": ["**/threat-model.md"]},
+    {"text": "Cites at least 3 specific `CAPEC-NNN` attack-pattern IDs for the highest-risk threats — not just generic 'use CAPEC' guidance", "evidence_paths": ["**/threat-model.md"]},
+    {"text": "Decisions are recorded as `S-ADR-NNN` (security ADRs with the security-specific prefix) under `docs/security/adr/` — not generic ADRs", "evidence_paths": ["docs/security/adr/"]},
+    {"text": "S-ADRs include a compliance-evidence table referencing applicable frameworks by name with applies-Y/N — at least 4 of: NIST SSDF, OWASP ASVS, SBOM/VEX/SLSA, OWASP SAMM, NIST SP 800-207, EU CRA, ISO 27001/27002, CWE Top 25", "evidence_paths": ["docs/security/adr/"]},
+    {"text": "arc42 §8 security cross-cutting document uses the exact subsection numbering 8.1 Authentication / 8.2 Authorisation / 8.3 Encryption in Transit / 8.4 Encryption at Rest / 8.5 Input Validation / 8.6 Error Handling / 8.7 Logging / 8.8 Secrets / 8.9 Dependencies / 8.10 Deployment", "evidence_paths": ["**/arc42-section-8.md", "**/*arc42*.md"]},
+    {"text": "Zero Trust applicability document walks all 7 NIST SP 800-207 tenets explicitly and decides Applicable / Partial / Not applicable with rationale — not just 'we apply Zero Trust principles'", "evidence_paths": ["**/zero-trust-applicability.md"]},
+    {"text": "Every threat in the mitigations table has either a mitigation, an accepted-risk note, or a deferral with a Re-evaluation trigger — no silent threats", "evidence_paths": ["**/threat-model.md"]},
+    {"text": "Files live under the prescribed `docs/security/` path (and S-ADRs under `docs/security/adr/`) — not ad-hoc taxonomies like `01-architecture/`, `02-threat-model/`, `06-decisions/`", "evidence_paths": ["docs/security/", "docs/security/adr/"]}
+  ]
+}

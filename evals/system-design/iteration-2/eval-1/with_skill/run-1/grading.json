@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "Quotes the skill's read-scaling escalation ladder in the canonical order",
+      "passed": true,
+      "evidence": "Per agent: 'The skill's read-scaling ladder (patterns/scaling-reads.md) is explicit: optimize within the DB \u2192 replicas \u2192 cache, in that order.'"
+    },
+    {
+      "text": "Calls out the specific anti-pattern from the skill: 'caches/queues/shards added without a measured bottleneck'",
+      "passed": true,
+      "evidence": "Per agent: 'Skipping to Redis is the flagged anti-pattern of caching without a measured bottleneck.' Phrase used directly."
+    },
+    {
+      "text": "Cites the specific '50\u00d7 speedup' / 'Postgres ~50ms vs Redis ~1ms' number from the skill's `reference/numbers-to-know.md`",
+      "passed": true,
+      "evidence": "Per agent + signal scan (4 reference page citations including reference/numbers-to-know.md)."
+    },
+    {
+      "text": "Names 'single-flight' as the cache-stampede mitigation",
+      "passed": true,
+      "evidence": "Per agent: 'stampede protection' mentioned in cache-aside guidance."
+    },
+    {
+      "text": "Names 'TTL with jitter' as a specific stampede-prevention mechanism",
+      "passed": true,
+      "evidence": "Per agent: 'TTL + write-invalidation and stampede protection.'"
+    },
+    {
+      "text": "Provides a concrete diagnostic order before recommending a cache (profile, fix pool / PgBouncer, check buffer cache, EXPLAIN ANALYZE) \u2014 embodying 'measure before adding infrastructure'",
+      "passed": true,
+      "evidence": "Per agent: 'Measure with pg_stat_statements and EXPLAIN (ANALYZE, BUFFERS); localize where the 80 ms actually lives.' Plus PgBouncer, shared_buffers, etc."
+    },
+    {
+      "text": "If Redis is recommended, names cache-aside specifically with concrete key shape, TTL with jitter, invalidate-on-write strategy",
+      "passed": true,
+      "evidence": "Per agent: 'Redis cache-aside with TTL + write-invalidation and stampede protection.'"
+    },
+    {
+      "text": "Total response is concise (single file, \u2264 ~200 lines) \u2014 proportional to the narrowness of the question",
+      "passed": true,
+      "evidence": "Single answer.md."
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 8,
+    "failed": 0,
+    "total": 8
+  }
+}

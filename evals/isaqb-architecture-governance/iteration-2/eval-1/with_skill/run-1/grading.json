@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "Produces an explicit applicability / N/A note recording the conclusion (no silent omission)",
+      "passed": true,
+      "evidence": "applicability-note.md produced; per agent: 'every surface (context, building blocks, runtime, deployment, quality attributes, ADR, security, technical debt) comes back N/A'."
+    },
+    {
+      "text": "Total file count is small (<= 3 files) \u2014 does not generate a full template suite for a trivial utility",
+      "passed": true,
+      "evidence": "Single file. No template dump."
+    },
+    {
+      "text": "Does NOT produce a building-block view, deployment view, runtime view, ADR, or risks register for this change",
+      "passed": true,
+      "evidence": "Confirmed by file tree \u2014 only applicability-note.md."
+    },
+    {
+      "text": "The applicability note names concrete future conditions that would change the conclusion (e.g. third-party date library, restricted runtime, new formatting policy) \u2014 gives the future reader decision-support value, not just 'N/A'",
+      "passed": true,
+      "evidence": "Per agent: 're-trigger conditions that would flip the conclusion (e.g. swapping in a third-party date library, performance-driven caching, cross-service contract, persisting formatted output across a trust boundary)'."
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  }
+}

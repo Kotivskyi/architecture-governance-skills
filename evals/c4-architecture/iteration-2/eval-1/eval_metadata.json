@@ -1,0 +1,12 @@
+{
+  "eval_id": 1,
+  "eval_name": "single-page-readme",
+  "prompt": "I'm writing the README for a small CLI tool called `gh-cleanup` — it lists my GitHub repos, finds ones I haven't touched in N months, and offers to archive them. The README has a 'How it works' section. What architecture diagram(s), if any, should I include? Produce the diagrams I should add and explain what to skip and why. Be proportional.",
+  "assertions": [
+    {"text": "Produces at most one or two diagrams — does not generate a full C4 set for a single CLI tool with one external dependency", "evidence_paths": ["./"]},
+    {"text": "Diagrams (if any) use Mermaid C4 syntax", "evidence_paths": ["**/*.md"]},
+    {"text": "Explicitly explains which C4 levels were omitted and why (e.g. 'no Component diagram — the CLI is small enough to read in one sitting'), giving the user decision-support value", "evidence_paths": ["**/*.md"]},
+    {"text": "If a Context diagram is produced, it shows the user, the CLI, and GitHub API — minimal scope", "evidence_paths": ["**/*.md"]},
+    {"text": "Total file count <= 2 — does not over-document for a README", "evidence_paths": ["./"]}
+  ]
+}

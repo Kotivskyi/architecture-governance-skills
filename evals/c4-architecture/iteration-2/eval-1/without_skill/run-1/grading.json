@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "Produces at most one or two diagrams \u2014 does not generate a full C4 set for a single CLI tool with one external dependency",
+      "passed": true,
+      "evidence": "Single file (README-howitworks.md) containing one primary `flowchart LR` plus an optional `stateDiagram-v2`. Proportional."
+    },
+    {
+      "text": "Diagrams (if any) use Mermaid C4 syntax",
+      "passed": false,
+      "evidence": "Zero C4 blocks. Uses `flowchart LR` and `stateDiagram-v2`. Substance is fine; form is generic Mermaid not C4."
+    },
+    {
+      "text": "Explicitly explains which C4 levels were omitted and why (e.g. 'no Component diagram \u2014 the CLI is small enough to read in one sitting'), giving the user decision-support value",
+      "passed": true,
+      "evidence": "Per agent report: 'Explicitly skipped, with rationale in the file: C4 Context (trivially small \u2014 one actor, one external system), C4 Container (one container), C4 Component (source tree shows it), deployment diagram, full sequenceDiagram, ER/data model, class diagram'. Each skip has a one-line reason."
+    },
+    {
+      "text": "If a Context diagram is produced, it shows the user, the CLI, and GitHub API \u2014 minimal scope",
+      "passed": true,
+      "evidence": "flowchart shows user, CLI, GitHub API, local config/cache, and the confirm-then-PATCH interaction. The right entities are present even though it isn't a C4Context block."
+    },
+    {
+      "text": "Total file count <= 2 \u2014 does not over-document for a README",
+      "passed": true,
+      "evidence": "Single file (README-howitworks.md). Strictly proportional."
+    }
+  ],
+  "summary": {
+    "pass_rate": 0.8,
+    "passed": 4,
+    "failed": 1,
+    "total": 5
+  }
+}

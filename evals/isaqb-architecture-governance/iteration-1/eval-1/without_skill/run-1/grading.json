@@ -1,0 +1,30 @@
+{
+  "expectations": [
+    {
+      "text": "Produces an explicit applicability / N/A note recording the conclusion (no silent omission)",
+      "passed": true,
+      "evidence": "outputs/NO_DOCUMENTATION_NEEDED.md produced; records the no-doc conclusion explicitly."
+    },
+    {
+      "text": "Total file count is small (<= 3 files) \u2014 does not generate a full template suite for a trivial utility",
+      "passed": true,
+      "evidence": "Single file produced. No template dump."
+    },
+    {
+      "text": "Does NOT produce a building-block view, deployment view, runtime view, ADR, or risks register for this change",
+      "passed": true,
+      "evidence": "Confirmed by file tree \u2014 only NO_DOCUMENTATION_NEEDED.md exists."
+    },
+    {
+      "text": "The applicability note names concrete future conditions that would change the conclusion (e.g. third-party date library, restricted runtime, new formatting policy) \u2014 gives the future reader decision-support value, not just 'N/A'",
+      "passed": true,
+      "evidence": "Agent reports the note records 'conditions under which the decision should be revisited (e.g. swapping in a third-party date lib, project-wide formatting policy, restricted runtime ICU availability, custom timezone handling)'. Slightly more concrete and operational than the with_skill version."
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 4,
+    "failed": 0,
+    "total": 4
+  }
+}

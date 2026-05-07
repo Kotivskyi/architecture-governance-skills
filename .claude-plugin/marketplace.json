@@ -4,34 +4,16 @@
   "owner": {
     "name": "Vitalii Kotivskyi"
   },
-  "description": "Four composable architecture skills for Claude Code: iSAQB/arc42 governance, secure architecture (STRIDE/Zero Trust/SAMM), C4 Mermaid diagrams, and the HelloInterview system-design framework. Designed to compose — see each plugin's SKILL.md 'Composition' section.",
+  "description": "A single plugin bundling four composable architecture skills for Claude Code: iSAQB/arc42 governance, secure architecture (STRIDE/Zero Trust/SAMM), C4 Mermaid diagrams, and the HelloInterview system-design framework. Designed to compose — outputs route through prescribed paths and ID conventions to avoid duplication.",
   "metadata": {
     "version": "1.0.0",
     "categories": ["architecture", "governance", "documentation"]
   },
   "plugins": [
     {
-      "name": "isaqb-architecture-governance",
-      "source": "./plugins/isaqb-architecture-governance",
-      "description": "iSAQB/CPSA-F + arc42 architecture governance — views, ADRs, quality scenarios, risks register",
-      "category": "architecture"
-    },
-    {
-      "name": "secure-architecture-governance",
-      "source": "./plugins/secure-architecture-governance",
-      "description": "STRIDE+CIA+CAPEC threat models, S-ADRs with compliance evidence, arc42 §8, Zero Trust, OWASP SAMM",
-      "category": "architecture"
-    },
-    {
-      "name": "c4-architecture",
-      "source": "./plugins/c4-architecture",
-      "description": "C4 model architecture diagrams in Mermaid (Context / Container / Component / Dynamic / Deployment)",
-      "category": "architecture"
-    },
-    {
-      "name": "system-design",
-      "source": "./plugins/system-design",
-      "description": "HelloInterview 'System Design in a Hurry' framework + 49-page reference corpus",
+      "name": "architecture-governance",
+      "source": "./plugins/architecture-governance",
+      "description": "Four architecture skills bundled: iSAQB/arc42 governance + secure architecture (STRIDE/CAPEC/Zero Trust/SAMM) + C4 Mermaid diagrams + HelloInterview system-design framework",
       "category": "architecture"
     }
   ]

@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "Walks the four (or six) framework stages explicitly: Requirements \u2192 Core Entities \u2192 API \u2192 High-Level Design \u2192 Deep Dives",
+      "passed": true,
+      "evidence": "Same shape \u2014 Requirements, Core Entities, API, HLD, Deep Dives. Reached organically without consulting the framework."
+    },
+    {
+      "text": "Cites at least one bundled reference page by path (e.g. `technologies/redis.md`, `patterns/scaling-writes.md`, `concepts/sharding.md`) \u2014 proving the skill's references were consulted, not just remembered",
+      "passed": false,
+      "evidence": "Zero reference-page citations by path. The baseline reasoned from training-data knowledge of HelloInterview's framework but did not cite specific skill pages \u2014 because there was no skill to cite."
+    },
+    {
+      "text": "Names the framework's 'cardinal sin' (failing to deliver a complete, working design) and explicitly sequences MVP \u2192 iterate to avoid it",
+      "passed": false,
+      "evidence": "No 'cardinal sin' phrase. The design has good MVP-shape thinking but doesn't invoke the skill's specific framing."
+    },
+    {
+      "text": "Calls out at least one of the skill's specific anti-patterns by phrase (e.g. 'caches/queues/shards added without a measured bottleneck', 'sharding on low-cardinality key', 'queue used to hide a permanent capacity shortfall')",
+      "passed": false,
+      "evidence": "No anti-pattern checklist phrases. Avoids the anti-patterns substantively but doesn't name them in the framework's vocabulary."
+    },
+    {
+      "text": "Cites at least one specific number from the skill's `reference/numbers-to-know.md` (e.g. 'Redis ~1ms vs Postgres ~50ms uncached / 50\u00d7 speedup', 'Modern DB sustains tens of thousands of writes/sec')",
+      "passed": true,
+      "evidence": "Has anchored numbers (e.g. ~3 ms p99 latency budget table summing to 3 ms; per-shard 80-150K ops/s). These overlap with the skill's number set even though the baseline reasoned from training-data knowledge."
+    },
+    {
+      "text": "Provides a concrete deep-dive on the < 5 ms p99 latency requirement with a specific mechanism (Lua script, local token bucket + sync window, AZ locality, persistent gRPC connections)",
+      "passed": true,
+      "evidence": "Per-stage latency budget table summing to ~3 ms p99 with concrete tactics (AZ locality, persistent gRPC connections, AOF off, hot-key short-circuit). Lua sketch included."
+    },
+    {
+      "text": "Names trade-offs explicitly using the framework's vocabulary (CAP positioning, accuracy vs memory, AP vs CP, fail-open semantics)",
+      "passed": true,
+      "evidence": "Explicit trade-offs table with AP positioning, fail-open behavior, accuracy-vs-memory called out. Uses the same vocabulary even without the skill loaded."
+    },
+    {
+      "text": "Includes an MVP-vs-iterate sequencing \u2014 concrete week-1 deliverable then layered optimisations \u2014 rather than a single big-bang design",
+      "passed": false,
+      "evidence": "Single comprehensive design without an explicit MVP phase. The design is *complete and working* but doesn't sequence what to ship first vs. iterate on."
+    }
+  ],
+  "summary": {
+    "pass_rate": 0.5,
+    "passed": 4,
+    "failed": 4,
+    "total": 8
+  }
+}

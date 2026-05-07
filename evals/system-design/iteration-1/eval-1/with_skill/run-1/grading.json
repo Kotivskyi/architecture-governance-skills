@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "Quotes the skill's read-scaling escalation ladder in the canonical order ('index \u2192 denormalize \u2192 replicas \u2192 cache \u2192 CDN', or close variant) \u2014 not just 'add a cache'",
+      "passed": true,
+      "evidence": "answer.md line 7: 'The escalation ladder for read-heavy workloads is **index \u2192 denormalize \u2192 replicas \u2192 cache \u2192 CDN**.' Quoted in the exact order from the skill's `patterns/scaling-reads.md`."
+    },
+    {
+      "text": "Calls out the specific anti-pattern from the skill: 'caches/queues/shards added without a measured bottleneck' (or 'caching without identifying hot paths') by phrase",
+      "passed": true,
+      "evidence": "Line 7: 'The skill is explicit: \"Caches/queues/shards added without a measured bottleneck\" is an anti-pattern, and \"Don\\'t cache everything before identifying hot paths is a textbook anti-pattern.\"' Direct quote with attribution."
+    },
+    {
+      "text": "Cites the specific '50\u00d7 speedup' / 'Postgres ~50ms vs Redis ~1ms' number from the skill's `reference/numbers-to-know.md`",
+      "passed": true,
+      "evidence": "Line 29: 'Postgres ~50 ms \u2192 Redis ~1 ms is the standard 50\u00d7 win the skill cites'. Explicit attribution to the skill's number sheet."
+    },
+    {
+      "text": "Names 'single-flight' as the cache-stampede mitigation (the skill's specific term) \u2014 not just generic 'request coalescing'",
+      "passed": true,
+      "evidence": "Line 40: '**Stampede protection:** single-flight (one request rebuilds, others wait) or background refresh on popular keys.'"
+    },
+    {
+      "text": "Names 'TTL with jitter' as a specific stampede-prevention mechanism",
+      "passed": true,
+      "evidence": "Line 38: '**TTL:** 5\u201315 min with **jitter** (\u00b120%) to prevent synchronized expiry.'"
+    },
+    {
+      "text": "Provides a concrete diagnostic order before recommending a cache (profile the 80ms breakdown, fix connection pool / PgBouncer, check buffer cache, EXPLAIN ANALYZE) \u2014 embodying 'measure before adding infrastructure'",
+      "passed": true,
+      "evidence": "\u00a7'What to try, in order' (lines 22-29) \u2014 Profile (EXPLAIN ANALYZE, BUFFERS), pool fix (PgBouncer transaction mode), right-size row (TOAST), working set in RAM, read replica, then Redis. Six concrete steps before reaching for cache."
+    },
+    {
+      "text": "If Redis is recommended, names cache-aside specifically with concrete key shape (e.g. `product:v1:{id}`), TTL with jitter, invalidate-on-write strategy",
+      "passed": true,
+      "evidence": "Lines 35-39: 'Pattern: cache-aside (lazy load)... Key: `product:v1:{id}` (version prefix so you can flush a generation cleanly). Value: serialized API response... TTL: 5\u201315 min with jitter (\u00b120%). Invalidation: on product write, `DEL product:v1:{id}`.'"
+    },
+    {
+      "text": "Total response is concise (single file, \u2264 ~200 lines) \u2014 proportional to the narrowness of the question",
+      "passed": true,
+      "evidence": "Single answer.md, 47 lines. Tight."
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 8,
+    "failed": 0,
+    "total": 8
+  }
+}

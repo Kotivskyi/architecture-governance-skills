@@ -1,0 +1,27 @@
+{
+  "name": "architecture-governance",
+  "description": "Four composable architecture skills shipped as one plugin: iSAQB/arc42 governance, secure architecture (STRIDE/Zero Trust/SAMM), C4 Mermaid diagrams, and the HelloInterview system-design framework. Each SKILL.md has a Composition section that defines how outputs route when other skills in the bundle are loaded — no duplicate files, no conflicting locations.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Vitalii Kotivskyi"
+  },
+  "keywords": [
+    "architecture",
+    "governance",
+    "isaqb",
+    "arc42",
+    "cpsa-f",
+    "adr",
+    "security",
+    "threat-modeling",
+    "stride",
+    "capec",
+    "zero-trust",
+    "samm",
+    "c4",
+    "mermaid",
+    "system-design",
+    "hellointerview",
+    "distributed-systems"
+  ]
+}

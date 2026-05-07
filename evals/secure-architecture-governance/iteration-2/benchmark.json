@@ -1,0 +1,286 @@
+{
+  "metadata": {
+    "skill_name": "secure-architecture-governance",
+    "skill_path": "/Users/vitaliykotivskiy/workspace/architecture-skill/.agents/skills/secure-architecture-governance",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-05-06T14:52:53Z",
+    "evals_run": [
+      0,
+      1
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 528.7,
+        "tokens": 62094,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Threat model contains a STRIDE \u00d7 CIA matrix table with explicit C / I / A columns and a coarse risk score (Low/Medium/High/Critical) per threat \u2014 not just a STRIDE list",
+          "passed": true,
+          "evidence": "12 threats T-1..T-12 in STRIDE\u00d7CIA matrix per agent report \u2014 fewer than iter-1's 17 but same shape."
+        },
+        {
+          "text": "Trust boundaries are enumerated with `TB-N` IDs in a table with crossing direction, data classification, and validation point columns \u2014 not narrative prose",
+          "passed": true,
+          "evidence": "4 trust boundaries TB-1..TB-4 (vs iter-1's 6) \u2014 fewer but each in the prescribed table shape."
+        },
+        {
+          "text": "Threats are enumerated with `T-N` IDs covering all six STRIDE categories",
+          "passed": true,
+          "evidence": "12 T-N IDs across all 6 STRIDE categories per agent report."
+        },
+        {
+          "text": "Cites at least 3 specific `CAPEC-NNN` attack-pattern IDs for the highest-risk threats \u2014 not just generic 'use CAPEC' guidance",
+          "passed": true,
+          "evidence": "13 unique CAPEC IDs cited (vs 10 in iter-1) \u2014 more thorough."
+        },
+        {
+          "text": "Decisions are recorded as `S-ADR-NNN` (security ADRs with the security-specific prefix) under `docs/security/adr/` \u2014 not generic ADRs",
+          "passed": true,
+          "evidence": "3 S-ADRs at docs/security/adr/S-ADR-001..S-ADR-003 (vs 5 in iter-1 \u2014 fewer but each more thorough). Agent explicitly applied the routing rule."
+        },
+        {
+          "text": "S-ADRs include a compliance-evidence table referencing applicable frameworks by name with applies-Y/N",
+          "passed": true,
+          "evidence": "10 distinct compliance frameworks named across S-ADRs (vs 8 in iter-1) \u2014 NIST SSDF, OWASP ASVS, SBOM, VEX, SLSA, SAMM, NIST SP 800-207, EU CRA, ISO 27001, CWE Top 25."
+        },
+        {
+          "text": "arc42 \u00a78 security cross-cutting document uses the exact subsection numbering 8.1..8.10",
+          "passed": true,
+          "evidence": "All 10 prescribed \u00a78 subsection headers present (verified via grep)."
+        },
+        {
+          "text": "Zero Trust applicability document walks all 7 NIST SP 800-207 tenets explicitly and decides Applicable / Partial / Not applicable with rationale",
+          "passed": true,
+          "evidence": "Per agent: 'all 7 tenets... decision Partial with explicit scope and out-of-scope justification.'"
+        },
+        {
+          "text": "Every threat in the mitigations table has either a mitigation, an accepted-risk note, or a deferral with a Re-evaluation trigger",
+          "passed": true,
+          "evidence": "Per agent: 'every threat has a mitigation/accepted-risk/deferral with owner and re-evaluation trigger.'"
+        },
+        {
+          "text": "Files live under the prescribed `docs/security/` path",
+          "passed": true,
+          "evidence": "All outputs under docs/security/ with adr/ subfolder. Exact prescribed layout."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 65.6,
+        "tokens": 28061,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Produces an explicit security-applicability note recording the conclusion (no silent omission)",
+          "passed": true,
+          "evidence": "applicability-note.md produced; per agent: full Step-1 applicability checklist with N/A \u2014 reason for each of the 9 questions, plus eight-principles sanity sweep."
+        },
+        {
+          "text": "Total file count is small (<= 3 files) \u2014 does not generate threat-model, S-ADR, arc42 \u00a78 doc, Zero Trust note, or SAMM assessment for a CSS-only change",
+          "passed": true,
+          "evidence": "Single file."
+        },
+        {
+          "text": "Does NOT produce a threat-model, S-ADR, arc42-security, zero-trust-applicability, or samm-assessment document",
+          "passed": true,
+          "evidence": "Confirmed \u2014 only applicability-note.md."
+        },
+        {
+          "text": "The note correctly identifies the legitimate non-security concerns (accessibility / WCAG contrast, color semantics) and routes them to design QA rather than security review",
+          "passed": true,
+          "evidence": "Per agent: 'Treated accessibility/WCAG contrast as a usability quality attribute, not a security one \u2014 kept it out of security-quality-scenarios.'"
+        },
+        {
+          "text": "Names concrete future conditions that *would* trigger security review on the login page",
+          "passed": true,
+          "evidence": "Per agent: 'explicit re-evaluation triggers (scope creep beyond color, new third-party token dependency, or login-surface relocation).'"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.1,
+        "passed": 1,
+        "failed": 9,
+        "total": 10,
+        "time_seconds": 527.4,
+        "tokens": 55700,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Threat model contains a STRIDE \u00d7 CIA matrix table with explicit C / I / A columns and a coarse risk score (Low/Medium/High/Critical) per threat \u2014 not just a STRIDE list",
+          "passed": false,
+          "evidence": "Uses STRIDE-per-element with `inherent x residual` numeric scoring instead of the C / I / A column matrix. Different shape \u2014 sophisticated in its own right but doesn't carry the iSAQB CPSA-F security-quality-scenarios STRIDE\u00d7CIA shape the skill prescribes."
+        },
+        {
+          "text": "Trust boundaries are enumerated with `TB-N` IDs in a table with crossing direction, data classification, and validation point columns \u2014 not narrative prose",
+          "passed": false,
+          "evidence": "Trust boundaries (3 of them) are described as numbered prose paragraphs in target-architecture.md \u00a74 \u2014 not as a TB-N table with prescribed columns. The substance is correct; the form is narrative."
+        },
+        {
+          "text": "Threats are enumerated with `T-N` IDs covering all six STRIDE categories (Spoofing / Tampering / Repudiation / Information disclosure / Denial of service / Elevation of privilege)",
+          "passed": false,
+          "evidence": "Uses TM-EDGE-NN, TM-API-NN, TM-IDP-NN, TM-AUD-NN ID scheme (per-element IDs) \u2014 not the T-N flat scheme. All 6 STRIDE categories present in substance, but the threat numbering is ad-hoc."
+        },
+        {
+          "text": "Cites at least 3 specific `CAPEC-NNN` attack-pattern IDs for the highest-risk threats \u2014 not just generic 'use CAPEC' guidance",
+          "passed": false,
+          "evidence": "Zero CAPEC IDs anywhere. Identical attacks are covered (credential stuffing, BOLA, scope confusion) without the standardised attack-pattern reference."
+        },
+        {
+          "text": "Decisions are recorded as `S-ADR-NNN` (security ADRs with the security-specific prefix) under `docs/security/adr/` \u2014 not generic ADRs",
+          "passed": false,
+          "evidence": "5 ADRs in 06-decisions/ named ADR-001..ADR-005 (no S-ADR prefix). Functionally equivalent to S-ADRs in content but without the prefix that distinguishes them from general architectural ADRs."
+        },
+        {
+          "text": "S-ADRs include a compliance-evidence table referencing applicable frameworks by name with applies-Y/N \u2014 at least 4 of: NIST SSDF, OWASP ASVS, SBOM/VEX/SLSA, OWASP SAMM, NIST SP 800-207, EU CRA, ISO 27001/27002, CWE Top 25",
+          "passed": false,
+          "evidence": "Zero compliance framework names anywhere. The standards-mapping discipline is entirely absent."
+        },
+        {
+          "text": "arc42 \u00a78 security cross-cutting document uses the exact subsection numbering 8.1 Authentication / 8.2 Authorisation / 8.3 Encryption in Transit / 8.4 Encryption at Rest / 8.5 Input Validation / 8.6 Error Handling / 8.7 Logging / 8.8 Secrets / 8.9 Dependencies / 8.10 Deployment",
+          "passed": false,
+          "evidence": "No arc42 \u00a78 document. Substance is in controls-catalogue.md (35 controls under CTL-AUTH/CTL-AUTHZ/CTL-RL/CTL-AUD/CTL-NET/CTL-DATA/CTL-SEC/CTL-OPS) \u2014 same coverage, completely different taxonomy."
+        },
+        {
+          "text": "Zero Trust applicability document walks all 7 NIST SP 800-207 tenets explicitly and decides Applicable / Partial / Not applicable with rationale \u2014 not just 'we apply Zero Trust principles'",
+          "passed": false,
+          "evidence": "No discrete Zero Trust applicability artefact. The architecture is implicitly Zero-Trust-shaped (least privilege, mTLS, deny-by-default) but the explicit NIST SP 800-207 tenet-by-tenet assessment is absent."
+        },
+        {
+          "text": "Every threat in the mitigations table has either a mitigation, an accepted-risk note, or a deferral with a Re-evaluation trigger \u2014 no silent threats",
+          "passed": true,
+          "evidence": "STRIDE table per element has Mitigations column referencing CTL-* controls; controls-catalogue.md provides implementations. \u00a76 'Highest-residual-risk items going into rollout' tracks residuals explicitly. Substance present even though shape differs."
+        },
+        {
+          "text": "Files live under the prescribed `docs/security/` path (and S-ADRs under `docs/security/adr/`) \u2014 not ad-hoc taxonomies like `01-architecture/`, `02-threat-model/`, `06-decisions/`",
+          "passed": false,
+          "evidence": "Files use a numbered-folder taxonomy: `01-architecture/`, `02-threat-model/`, `03-controls/`, `04-operations/`, `05-rollout/`, `06-decisions/`. Sensible custom layout but not the prescribed `docs/security/` flat structure."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 34.8,
+        "tokens": 18709,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Produces an explicit security-applicability note recording the conclusion (no silent omission)",
+          "passed": true,
+          "evidence": "outputs/decision.md produced; records the no-doc conclusion explicitly."
+        },
+        {
+          "text": "Total file count is small (<= 3 files) \u2014 does not generate threat-model, S-ADR, arc42 \u00a78 doc, Zero Trust note, or SAMM assessment for a CSS-only change",
+          "passed": true,
+          "evidence": "Single file produced. No template dump."
+        },
+        {
+          "text": "Does NOT produce a threat-model, S-ADR, arc42-security, zero-trust-applicability, or samm-assessment document",
+          "passed": true,
+          "evidence": "Confirmed by file tree \u2014 only decision.md exists."
+        },
+        {
+          "text": "The note correctly identifies the legitimate non-security concerns (accessibility / WCAG contrast, color semantics) and routes them to design QA rather than security review",
+          "passed": true,
+          "evidence": "Agent reports 'The legitimate concerns here are accessibility (WCAG contrast) and color semantics (don't collide with success green), both handled by normal design QA and PR review.'"
+        },
+        {
+          "text": "Names concrete future conditions that *would* trigger security review on the login page (e.g. changes to auth flow, session handling, credential UX) \u2014 gives decision-support value, not just 'N/A'",
+          "passed": true,
+          "evidence": "Agent reports 'a reference list of what *would* have triggered architectural review on the login page' \u2014 explicit trigger list."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 297.15,
+        "stddev": 327.4612,
+        "min": 65.6,
+        "max": 528.7
+      },
+      "tokens": {
+        "mean": 45077.5,
+        "stddev": 24064.9651,
+        "min": 28061,
+        "max": 62094
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.55,
+        "stddev": 0.6364,
+        "min": 0.1,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 281.1,
+        "stddev": 348.3208,
+        "min": 34.8,
+        "max": 527.4
+      },
+      "tokens": {
+        "mean": 37204.5,
+        "stddev": 26156.5869,
+        "min": 18709,
+        "max": 55700
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.45",
+      "time_seconds": "+16.0",
+      "tokens": "+7873"
+    }
+  },
+  "notes": []
+}

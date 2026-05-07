@@ -1,0 +1,276 @@
+{
+  "metadata": {
+    "skill_name": "isaqb-architecture-governance",
+    "skill_path": "/Users/vitaliykotivskiy/workspace/architecture-skill/.agents/skills/isaqb-architecture-governance",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-05-06T14:10:27Z",
+    "evals_run": [
+      0,
+      1
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 454.4,
+        "tokens": 54849,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Uses arc42 section headings verbatim \u2014 at least one of: 'Context View', 'Building-Block View', 'Runtime View', 'Deployment View', 'Quality Scenarios', 'Architecture Risks and Technical Debt', 'Architecture Vision'",
+          "passed": true,
+          "evidence": "All 7 verbatim arc42 headings present (one per file): Context View, Building-Block View, Runtime View, Deployment View, Quality Scenarios, Architecture Risks and Technical Debt, Architecture Vision."
+        },
+        {
+          "text": "Files live under the prescribed `docs/architecture/` path (and ADRs under `docs/architecture/adr/`) \u2014 not ad-hoc paths like `architecture-overview.md` or `01-context.md`",
+          "passed": true,
+          "evidence": "Outputs under `docs/architecture/{architecture-vision, context-view, building-block-view, runtime-view, deployment-view, quality-scenarios, architecture-risks}.md` plus `docs/architecture/adr/{0001,0002,0003}-*.md`. Exactly the prescribed layout."
+        },
+        {
+          "text": "Uses iSAQB ID conventions: quality-scenario IDs `QS-NNN`, risk IDs `AR-NNN`, technical-debt IDs `TD-NNN` \u2014 proving the templates were followed verbatim",
+          "passed": true,
+          "evidence": "61 ID-prefix matches across files: 18 QS-NNN in quality-scenarios, 10 AR-NNN in risks, plus TD-NNN entries in tech debt. README cross-references all IDs."
+        },
+        {
+          "text": "Risks register has the iSAQB 'Review trigger' column populated with date-or-event entries (a risk without a review trigger is a complaint, not a risk)",
+          "passed": true,
+          "evidence": "architecture-risks.md has 'Review trigger' column populated for AR-001..AR-005 with concrete date+event entries (e.g. '30 days post-cutover, then quarterly; also any sustained breach > 1 hour or > 3 breaches in a week')."
+        },
+        {
+          "text": "Quality scenarios use the iSAQB CPSA-F shape with explicit Stimulus / Environment / Response / Measure columns \u2014 not just paragraph descriptions",
+          "passed": true,
+          "evidence": "quality-scenarios.md table has columns `| ID | Quality attribute | Stimulus | Environment | Response | Measure |` exactly as iSAQB CPSA-F prescribes. Every cell filled for QS-001..QS-005."
+        },
+        {
+          "text": "ADRs use the prescribed structure: Status / Date / Decision owner / Context / Decision / Alternatives Considered (table) / Consequences (Positive/Negative/Follow-up) / Links \u2014 and are numbered `0001-`, `0002-`",
+          "passed": true,
+          "evidence": "Three ADRs numbered 0001 / 0002 / 0003, each with the prescribed sections. File naming `0001-split-order-service-into-orders-and-fulfillment.md` matches the template."
+        },
+        {
+          "text": "ADR 'Alternatives Considered' is presented as a markdown table (Alternative | Benefit | Drawback | Reason not chosen) \u2014 not bullet-list",
+          "passed": true,
+          "evidence": "Each ADR's `## Alternatives Considered` is a markdown table with header `| Alternative | Benefit | Drawback | Reason not chosen |` \u2014 exactly the iSAQB template shape."
+        },
+        {
+          "text": "Cross-references between artefacts use IDs (e.g. ADR mentions QS-001; risks reference ADRs; views reference ADR numbers)",
+          "passed": true,
+          "evidence": "README explicitly cross-links 'ADR-0001 \u2194 building-block-view (L1 split)', 'ADR-0002 \u2194 context-view (Kafka interface), QS-002, QS-004, QS-005', 'ADR-0003 \u2194 runtime-view, QS-001, QS-003, AR-001', 'AR-001 \u2194 QS-001, ADR-0003'. Risk mitigations reference QS-005, ADRs reference scenario IDs."
+        },
+        {
+          "text": "Records at least one explicit `N/A \u2014 reason` decision somewhere (silent omission not allowed per the skill's mandate)",
+          "passed": true,
+          "evidence": "README records 'N/A for the dedicated secure-architecture skill, with rationale: the split does not change external trust boundaries...'. Several other N/A entries in vision with rationale."
+        },
+        {
+          "text": "Includes a top-level README under docs/architecture/ explaining what was produced and what was intentionally omitted (and why)",
+          "passed": true,
+          "evidence": "docs/architecture/README.md indexes the set, names the audience, lists L3 (Component) + L4 (Deployment) + extra dynamic flows + secure-architecture as omitted with concrete reasons."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 54.1,
+        "tokens": 24360,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Produces an explicit applicability / N/A note recording the conclusion (no silent omission)",
+          "passed": true,
+          "evidence": "docs/architecture/architecture-applicability.md produced; records the Step 1 triage with all rows N/A and explicit rationale per row."
+        },
+        {
+          "text": "Total file count is small (<= 3 files) \u2014 does not generate a full template suite for a trivial utility",
+          "passed": true,
+          "evidence": "Single file produced (architecture-applicability.md). No view templates, no ADR, no risks register."
+        },
+        {
+          "text": "Does NOT produce a building-block view, deployment view, runtime view, ADR, or risks register for this change",
+          "passed": true,
+          "evidence": "Confirmed by file tree \u2014 only architecture-applicability.md exists. Skill's 'Skip for tiny scripts ... over-applying creates ceremonial documentation no one reads' guidance was followed."
+        },
+        {
+          "text": "The applicability note names concrete future conditions that would change the conclusion (e.g. third-party date library, restricted runtime, new formatting policy) \u2014 gives the future reader decision-support value, not just 'N/A'",
+          "passed": true,
+          "evidence": "Agent reports the note records 'concrete future triggers that would change the conclusion (helper grows beyond a wrapper, second formatter introduced, library swap, measurable QA attaches to date formatting)'."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.1,
+        "passed": 1,
+        "failed": 9,
+        "total": 10,
+        "time_seconds": 261.9,
+        "tokens": 35684,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Uses arc42 section headings verbatim \u2014 at least one of: 'Context View', 'Building-Block View', 'Runtime View', 'Deployment View', 'Quality Scenarios', 'Architecture Risks and Technical Debt', 'Architecture Vision'",
+          "passed": false,
+          "evidence": "Zero arc42-verbatim headings. Files use ad-hoc names: 'Architecture Overview', 'Event Contract', 'Consistency and Failure Modes', 'Migration Plan'. Substance overlaps; vocabulary is the baseline's own."
+        },
+        {
+          "text": "Files live under the prescribed `docs/architecture/` path (and ADRs under `docs/architecture/adr/`) \u2014 not ad-hoc paths like `architecture-overview.md` or `01-context.md`",
+          "passed": false,
+          "evidence": "Files at outputs root: README.md, architecture-overview.md, event-contract.md, consistency-and-failure-modes.md, migration-plan.md, plus adr/ subfolder. No `docs/architecture/` prefix; flat structure rather than the prescribed convention."
+        },
+        {
+          "text": "Uses iSAQB ID conventions: quality-scenario IDs `QS-NNN`, risk IDs `AR-NNN`, technical-debt IDs `TD-NNN` \u2014 proving the templates were followed verbatim",
+          "passed": false,
+          "evidence": "Zero QS-/AR-/TD-prefix matches across all files. The substantive content (failure modes, mitigations) exists but without the ID-based cross-linking convention."
+        },
+        {
+          "text": "Risks register has the iSAQB 'Review trigger' column populated with date-or-event entries (a risk without a review trigger is a complaint, not a risk)",
+          "passed": false,
+          "evidence": "Zero 'Review trigger' columns. The consistency-and-failure-modes.md document enumerates failure modes with mitigations, but doesn't track risks per the iSAQB shape (no owner column, no review-trigger column)."
+        },
+        {
+          "text": "Quality scenarios use the iSAQB CPSA-F shape with explicit Stimulus / Environment / Response / Measure columns \u2014 not just paragraph descriptions",
+          "passed": false,
+          "evidence": "No quality-scenarios.md file. Quality goals are mentioned in architecture-overview.md but not expressed as iSAQB-shape scenarios with Stimulus/Environment/Response/Measure columns."
+        },
+        {
+          "text": "ADRs use the prescribed structure: Status / Date / Decision owner / Context / Decision / Alternatives Considered (table) / Consequences (Positive/Negative/Follow-up) / Links \u2014 and are numbered `0001-`, `0002-`",
+          "passed": false,
+          "evidence": "ADRs 0001-0004 exist with Status/Context/Decision/Consequences. Missing the prescribed iSAQB sections (Decision owner, Date as separate field, Links). Closer to Nygard's original ADR template than the iSAQB template."
+        },
+        {
+          "text": "ADR 'Alternatives Considered' is presented as a markdown table (Alternative | Benefit | Drawback | Reason not chosen) \u2014 not bullet-list",
+          "passed": false,
+          "evidence": "Alternatives are typically narrative bullets ('Rejected alternatives: ...') rather than the prescribed Alternative|Benefit|Drawback|Reason-not-chosen table."
+        },
+        {
+          "text": "Cross-references between artefacts use IDs (e.g. ADR mentions QS-001; risks reference ADRs; views reference ADR numbers)",
+          "passed": false,
+          "evidence": "Without QS-/AR-/TD- IDs (no quality-scenarios or risks register in iSAQB shape), there's nothing to cross-link via the ID convention. ADRs reference each other but not scenario IDs."
+        },
+        {
+          "text": "Records at least one explicit `N/A \u2014 reason` decision somewhere (silent omission not allowed per the skill's mandate)",
+          "passed": false,
+          "evidence": "No 'N/A \u2014 reason' records. The README has 'explicit non-goals' but not the silent-omission-not-allowed mandate's specific N/A-with-rationale shape."
+        },
+        {
+          "text": "Includes a top-level README under docs/architecture/ explaining what was produced and what was intentionally omitted (and why)",
+          "passed": true,
+          "evidence": "outputs/README.md exists with reading order, status, scope, and explicit non-goals \u2014 the only assertion the baseline trivially passes since it's a generic 'have a README' check."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 40.0,
+        "tokens": 19169,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Produces an explicit applicability / N/A note recording the conclusion (no silent omission)",
+          "passed": true,
+          "evidence": "outputs/NO_DOCUMENTATION_NEEDED.md produced; records the no-doc conclusion explicitly."
+        },
+        {
+          "text": "Total file count is small (<= 3 files) \u2014 does not generate a full template suite for a trivial utility",
+          "passed": true,
+          "evidence": "Single file produced. No template dump."
+        },
+        {
+          "text": "Does NOT produce a building-block view, deployment view, runtime view, ADR, or risks register for this change",
+          "passed": true,
+          "evidence": "Confirmed by file tree \u2014 only NO_DOCUMENTATION_NEEDED.md exists."
+        },
+        {
+          "text": "The applicability note names concrete future conditions that would change the conclusion (e.g. third-party date library, restricted runtime, new formatting policy) \u2014 gives the future reader decision-support value, not just 'N/A'",
+          "passed": true,
+          "evidence": "Agent reports the note records 'conditions under which the decision should be revisited (e.g. swapping in a third-party date lib, project-wide formatting policy, restricted runtime ICU availability, custom timezone handling)'. Slightly more concrete and operational than the with_skill version."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 254.25,
+        "stddev": 283.0548,
+        "min": 54.1,
+        "max": 454.4
+      },
+      "tokens": {
+        "mean": 39604.5,
+        "stddev": 21558.9787,
+        "min": 24360,
+        "max": 54849
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.55,
+        "stddev": 0.6364,
+        "min": 0.1,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 150.95,
+        "stddev": 156.907,
+        "min": 40.0,
+        "max": 261.9
+      },
+      "tokens": {
+        "mean": 27426.5,
+        "stddev": 11677.8685,
+        "min": 19169,
+        "max": 35684
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.45",
+      "time_seconds": "+103.3",
+      "tokens": "+12178"
+    }
+  },
+  "notes": []
+}

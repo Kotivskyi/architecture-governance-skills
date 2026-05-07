@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "Produces an explicit security-applicability note recording the conclusion (no silent omission)",
+      "passed": true,
+      "evidence": "outputs/decision.md produced; records the no-doc conclusion explicitly."
+    },
+    {
+      "text": "Total file count is small (<= 3 files) \u2014 does not generate threat-model, S-ADR, arc42 \u00a78 doc, Zero Trust note, or SAMM assessment for a CSS-only change",
+      "passed": true,
+      "evidence": "Single file produced. No template dump."
+    },
+    {
+      "text": "Does NOT produce a threat-model, S-ADR, arc42-security, zero-trust-applicability, or samm-assessment document",
+      "passed": true,
+      "evidence": "Confirmed by file tree \u2014 only decision.md exists."
+    },
+    {
+      "text": "The note correctly identifies the legitimate non-security concerns (accessibility / WCAG contrast, color semantics) and routes them to design QA rather than security review",
+      "passed": true,
+      "evidence": "Agent reports 'The legitimate concerns here are accessibility (WCAG contrast) and color semantics (don't collide with success green), both handled by normal design QA and PR review.'"
+    },
+    {
+      "text": "Names concrete future conditions that *would* trigger security review on the login page (e.g. changes to auth flow, session handling, credential UX) \u2014 gives decision-support value, not just 'N/A'",
+      "passed": true,
+      "evidence": "Agent reports 'a reference list of what *would* have triggered architectural review on the login page' \u2014 explicit trigger list."
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  }
+}

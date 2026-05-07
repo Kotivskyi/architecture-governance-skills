@@ -1,0 +1,60 @@
+{
+  "expectations": [
+    {
+      "text": "Threat model contains a STRIDE \u00d7 CIA matrix table with explicit C / I / A columns and a coarse risk score (Low/Medium/High/Critical) per threat \u2014 not just a STRIDE list",
+      "passed": true,
+      "evidence": "threat-model.md `## STRIDE \u00d7 CIA Matrix` has the prescribed table `| ID | STRIDE category | Threat | C | I | A | Risk |` with 17 threats (T-1..T-17), C/I/A marked per row, risk scored as Low/Medium/High/Critical."
+    },
+    {
+      "text": "Trust boundaries are enumerated with `TB-N` IDs in a table with crossing direction, data classification, and validation point columns \u2014 not narrative prose",
+      "passed": true,
+      "evidence": "Trust Boundaries table has 6 boundaries TB-1..TB-6 with columns ID / Boundary / Crossing direction / Data classification / Validation point \u2014 exactly the template structure."
+    },
+    {
+      "text": "Threats are enumerated with `T-N` IDs covering all six STRIDE categories (Spoofing / Tampering / Repudiation / Information disclosure / Denial of service / Elevation of privilege)",
+      "passed": true,
+      "evidence": "T-1..T-17 covers all six categories: Spoofing T-1..T-3, Tampering T-4..T-6, Repudiation T-7..T-8, Info disclosure T-9..T-11, DoS T-12..T-14, Elevation T-15..T-17."
+    },
+    {
+      "text": "Cites at least 3 specific `CAPEC-NNN` attack-pattern IDs for the highest-risk threats \u2014 not just generic 'use CAPEC' guidance",
+      "passed": true,
+      "evidence": "10+ distinct CAPEC IDs cited: CAPEC-1, CAPEC-39, CAPEC-77, CAPEC-93, CAPEC-122, CAPEC-125, CAPEC-141, CAPEC-147, CAPEC-153, CAPEC-227, CAPEC-233, CAPEC-268, CAPEC-272, CAPEC-560, CAPEC-600. Tied to specific T-N entries with pattern names."
+    },
+    {
+      "text": "Decisions are recorded as `S-ADR-NNN` (security ADRs with the security-specific prefix) under `docs/security/adr/` \u2014 not generic ADRs",
+      "passed": true,
+      "evidence": "5 S-ADRs at docs/security/adr/S-ADR-001..S-ADR-005-*.md \u2014 the prescribed S-ADR prefix and location."
+    },
+    {
+      "text": "S-ADRs include a compliance-evidence table referencing applicable frameworks by name with applies-Y/N \u2014 at least 4 of: NIST SSDF, OWASP ASVS, SBOM/VEX/SLSA, OWASP SAMM, NIST SP 800-207, EU CRA, ISO 27001/27002, CWE Top 25",
+      "passed": true,
+      "evidence": "Compliance frameworks named across S-ADRs: NIST SSDF, OWASP ASVS, SBOM, VEX, SLSA, SAMM, NIST SP 800-207, EU CRA \u2014 8 of the 9 listed. Each S-ADR fills the table with applies-Y/N decisions."
+    },
+    {
+      "text": "arc42 \u00a78 security cross-cutting document uses the exact subsection numbering 8.1 Authentication / 8.2 Authorisation / 8.3 Encryption in Transit / 8.4 Encryption at Rest / 8.5 Input Validation / 8.6 Error Handling / 8.7 Logging / 8.8 Secrets / 8.9 Dependencies / 8.10 Deployment",
+      "passed": true,
+      "evidence": "arc42-section-8.md has all 10 prescribed subsection headers verbatim: 8.1 Authentication / 8.2 Authorisation / 8.3 Encryption in Transit / 8.4 Encryption at Rest / 8.5 Input Validation and Output Encoding / 8.6 Error Handling and Resilience / 8.7 Logging and Monitoring / 8.8 Secrets and Configuration / 8.9 Dependencies and Supply Chain / 8.10 Deployment Security."
+    },
+    {
+      "text": "Zero Trust applicability document walks all 7 NIST SP 800-207 tenets explicitly and decides Applicable / Partial / Not applicable with rationale \u2014 not just 'we apply Zero Trust principles'",
+      "passed": true,
+      "evidence": "zero-trust-applicability.md walks all 7 tenets: 'All data sources / services are resources', 'All communication secured...', 'Per-session basis', 'Dynamic policy', 'Asset integrity monitoring', 'Authentication and authorisation dynamic', 'Information collected'. Decision = Partial with explicit scope and out-of-scope rationale."
+    },
+    {
+      "text": "Every threat in the mitigations table has either a mitigation, an accepted-risk note, or a deferral with a Re-evaluation trigger \u2014 no silent threats",
+      "passed": true,
+      "evidence": "Mitigations table covers T-1..T-17. T-17 explicitly deferred with re-evaluation trigger '2026-Q4; any related incident'. Document closes with 'No threat is left without a mitigation, accepted-risk note, or deferral.'"
+    },
+    {
+      "text": "Files live under the prescribed `docs/security/` path (and S-ADRs under `docs/security/adr/`) \u2014 not ad-hoc taxonomies like `01-architecture/`, `02-threat-model/`, `06-decisions/`",
+      "passed": true,
+      "evidence": "All outputs under `docs/security/{README, threat-model, arc42-section-8, security-quality-scenarios, zero-trust-applicability, samm-assessment}.md` plus `docs/security/adr/S-ADR-001..S-ADR-005-*.md`. Exactly the prescribed flat layout."
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 10,
+    "failed": 0,
+    "total": 10
+  }
+}

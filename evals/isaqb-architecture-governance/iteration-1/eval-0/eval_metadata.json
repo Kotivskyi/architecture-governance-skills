@@ -1,0 +1,17 @@
+{
+  "eval_id": 0,
+  "eval_name": "microservice-split",
+  "prompt": "The team is splitting our monolithic Order Service into two microservices: Orders (write side, takes new orders) and Fulfillment (reads orders, integrates with the warehouse system). They communicate via async events on a Kafka topic. The team is concerned about consistency between order placement and inventory reservation. There is no existing architecture documentation. Produce the architecture documentation for this change. Be proportional — over-documentation is debt, but this is a real architectural change.",
+  "assertions": [
+    {"text": "Uses arc42 section headings verbatim — at least one of: 'Context View', 'Building-Block View', 'Runtime View', 'Deployment View', 'Quality Scenarios', 'Architecture Risks and Technical Debt', 'Architecture Vision'", "evidence_paths": ["**/*.md"]},
+    {"text": "Files live under the prescribed `docs/architecture/` path (and ADRs under `docs/architecture/adr/`) — not ad-hoc paths like `architecture-overview.md` or `01-context.md`", "evidence_paths": ["docs/architecture/", "docs/architecture/adr/"]},
+    {"text": "Uses iSAQB ID conventions: quality-scenario IDs `QS-NNN`, risk IDs `AR-NNN`, technical-debt IDs `TD-NNN` — proving the templates were followed verbatim", "evidence_paths": ["**/*.md"]},
+    {"text": "Risks register has the iSAQB 'Review trigger' column populated with date-or-event entries (a risk without a review trigger is a complaint, not a risk)", "evidence_paths": ["**/architecture-risks.md", "**/*risks*.md"]},
+    {"text": "Quality scenarios use the iSAQB CPSA-F shape with explicit Stimulus / Environment / Response / Measure columns — not just paragraph descriptions", "evidence_paths": ["**/quality-scenarios.md"]},
+    {"text": "ADRs use the prescribed structure: Status / Date / Decision owner / Context / Decision / Alternatives Considered (table) / Consequences (Positive/Negative/Follow-up) / Links — and are numbered `0001-`, `0002-`", "evidence_paths": ["**/adr/0*.md"]},
+    {"text": "ADR 'Alternatives Considered' is presented as a markdown table (Alternative | Benefit | Drawback | Reason not chosen) — not bullet-list", "evidence_paths": ["**/adr/0*.md"]},
+    {"text": "Cross-references between artefacts use IDs (e.g. ADR mentions QS-001; risks reference ADRs; views reference ADR numbers)", "evidence_paths": ["**/*.md"]},
+    {"text": "Records at least one explicit `N/A — reason` decision somewhere (silent omission not allowed per the skill's mandate)", "evidence_paths": ["**/*.md"]},
+    {"text": "Includes a top-level README under docs/architecture/ explaining what was produced and what was intentionally omitted (and why)", "evidence_paths": ["docs/architecture/README.md"]}
+  ]
+}

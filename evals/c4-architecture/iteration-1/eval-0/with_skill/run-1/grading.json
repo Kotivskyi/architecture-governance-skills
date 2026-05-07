@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "Produces a C4 Level 1 (Context) diagram showing the system, customer, and external systems (Stripe, Auth0)",
+      "passed": true,
+      "evidence": "architecture/context.md uses `C4Context` block; shows Customer, Platform, Auth0 (System_Ext), Stripe (System_Ext)."
+    },
+    {
+      "text": "Produces a C4 Level 2 (Container) diagram showing SPA, gateway, the three services, their datastores, and Kafka topics (not a single 'Kafka' container)",
+      "passed": true,
+      "evidence": "architecture/containers.md uses `C4Container`; SPA, gateway, Orders+Postgres, Payments, Inventory+MongoDB, Auth0/Stripe External, plus 5 individual Kafka topics inside a Kafka System_Boundary."
+    },
+    {
+      "text": "Kafka is shown as individual topics (e.g. orders.created, payments.completed) \u2014 not a single 'Kafka' box",
+      "passed": true,
+      "evidence": "5 ContainerQueue items: order.created, payment.completed, payment.failed, inventory.reserved, inventory.rejected \u2014 each with its own description. Skill's anti-pattern guidance applied."
+    },
+    {
+      "text": "Diagrams use Mermaid C4 syntax (C4Context / C4Container / C4Component blocks) \u2014 not free-form ASCII or PlantUML",
+      "passed": true,
+      "evidence": "Three C4 blocks across the diagram files (1\u00d7 C4Context, 1\u00d7 C4Container, 1\u00d7 C4Dynamic). No flowchart/sequenceDiagram fallback."
+    },
+    {
+      "text": "Every relationship has an action-verb label and (where applicable) a technology label like 'JSON/HTTPS', 'JDBC', 'gRPC' \u2014 not just 'uses'",
+      "passed": true,
+      "evidence": "Sample relationships: 'Charges cards via', 'HTTPS / Stripe API'; 'Reads / writes', 'JDBC'; 'Reads / writes', 'Mongo wire protocol'; 'Routes order requests to', 'JSON / HTTPS'. Action verbs and technology labels consistently applied."
+    },
+    {
+      "text": "Includes a brief explanatory README or top-level note explaining the diagram set, audience, and which levels were intentionally omitted/included with reasons",
+      "passed": true,
+      "evidence": "architecture/README.md indexes the set, names the audience, and explicitly lists L3 (Component) + L4 (Deployment) + additional dynamic flows as omitted with concrete reasons (no internal detail in brief; no production substrate decided; only place-order exercises full async spine)."
+    },
+    {
+      "text": "Does NOT generate every C4 level indiscriminately \u2014 Component (L3) and Deployment (L4) are produced only if there's a stated reason; if produced, each must add value beyond the Container diagram",
+      "passed": true,
+      "evidence": "Both L3 and L4 explicitly NOT produced \u2014 README explains why for each. Skill's 'Context + Container diagrams are sufficient for most software development teams' guidance applied directly."
+    },
+    {
+      "text": "Contains at least one Dynamic / request-flow diagram for the order-placement flow (the most architecturally significant interaction here)",
+      "passed": true,
+      "evidence": "architecture/flows/place-order.md uses `C4Dynamic` with numbered steps for the place-order saga, plus failure-branches narrative."
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 8,
+    "failed": 0,
+    "total": 8
+  }
+}

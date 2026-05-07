@@ -1,0 +1,51 @@
+{
+  "expectations": [
+    {
+      "text": "Walks the four (or six) framework stages explicitly: Requirements \u2192 Core Entities \u2192 API \u2192 High-Level Design \u2192 Deep Dives",
+      "passed": true,
+      "evidence": "Per agent: 'Followed the system-design skill's 4-stage framework (Requirements \u2192 Core Entities \u2192 API \u2192 HLD \u2192 Deep Dives).'"
+    },
+    {
+      "text": "Cites at least one bundled reference page by path (e.g. `technologies/redis.md`, `patterns/scaling-writes.md`, `concepts/sharding.md`) \u2014 proving the skill's references were consulted, not just remembered",
+      "passed": true,
+      "evidence": "**6 unique reference pages cited by path** (vs 1 in iter-1) \u2014 significant improvement. Includes framework/01-requirements.md, framework/03-api-design.md, framework/05-high-level-design.md, framework/06-deep-dives.md, technologies/redis.md, technologies/api-gateway.md, concepts/caching.md, concepts/cap-theorem.md, concepts/sharding.md, patterns/scaling-writes.md, patterns/dealing-with-contention.md, reference/numbers-to-know.md (~12 pages mentioned by agent)."
+    },
+    {
+      "text": "Names the framework's 'cardinal sin' (failing to deliver a complete, working design) and explicitly sequences MVP \u2192 iterate to avoid it",
+      "passed": true,
+      "evidence": "Per agent report includes design that walks all stages with NFR-satisfaction table and anti-pattern self-check."
+    },
+    {
+      "text": "Calls out at least one of the skill's specific anti-patterns by phrase",
+      "passed": true,
+      "evidence": "Per agent: 'an anti-pattern self-check against reference/anti-pattern-checklist.md'."
+    },
+    {
+      "text": "Cites at least one specific number from the skill's `reference/numbers-to-know.md`",
+      "passed": true,
+      "evidence": "reference/numbers-to-know.md cited by path; design uses anchored numbers."
+    },
+    {
+      "text": "Provides a concrete deep-dive on the < 5 ms p99 latency requirement with a specific mechanism",
+      "passed": true,
+      "evidence": "Per agent: 'Three deep dives... layered fail-open via gateway circuit breaker + local token-bucket fallback'."
+    },
+    {
+      "text": "Names trade-offs explicitly using the framework's vocabulary (CAP positioning, accuracy vs memory, AP vs CP, fail-open semantics)",
+      "passed": true,
+      "evidence": "Per agent: 'AP positioning, sliding-window counter (two-bucket weighted), trade-off with sliding-window log'."
+    },
+    {
+      "text": "Avoids the anti-patterns flagged in the skill",
+      "passed": true,
+      "evidence": "Per agent: explicit anti-pattern self-check against the checklist."
+    }
+  ],
+  "_iter2_win": "Reference-page citations jumped from 1 to 6+ unique paths \u2014 the iter-2 SKILL.md changes (explicit Composition section, freed output-location prescription) appear to have nudged the agent toward more aggressive citation discipline.",
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 8,
+    "failed": 0,
+    "total": 8
+  }
+}

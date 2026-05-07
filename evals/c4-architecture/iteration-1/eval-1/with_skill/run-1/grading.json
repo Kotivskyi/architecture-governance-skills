@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "Produces at most one or two diagrams \u2014 does not generate a full C4 set for a single CLI tool with one external dependency",
+      "passed": true,
+      "evidence": "Two diagrams produced (Context + optional Dynamic). The third file (recommendation.md) is rationale, not a diagram."
+    },
+    {
+      "text": "Diagrams (if any) use Mermaid C4 syntax",
+      "passed": true,
+      "evidence": "Both diagram files use C4 syntax: system-context.md uses `C4Context`; how-it-works-flow.md uses `C4Dynamic`."
+    },
+    {
+      "text": "Explicitly explains which C4 levels were omitted and why (e.g. 'no Component diagram \u2014 the CLI is small enough to read in one sitting'), giving the user decision-support value",
+      "passed": true,
+      "evidence": "recommendation.md explicitly explains why Container/Component/Deployment are skipped: 'For a one-container system the Container diagram would be a single box inside a single boundary, so it conveys nothing the Context diagram doesn't', 'Component is implementation detail \u2014 wrong audience for a README', 'Deployment is parody for a tool that runs on the user's laptop'."
+    },
+    {
+      "text": "If a Context diagram is produced, it shows the user, the CLI, and GitHub API \u2014 minimal scope",
+      "passed": true,
+      "evidence": "system-context.md (per agent) shows developer, gh-cleanup, GitHub with relationships labeled with transports."
+    },
+    {
+      "text": "Total file count <= 2 \u2014 does not over-document for a README",
+      "passed": false,
+      "evidence": "Three files produced (recommendation.md + system-context.md + how-it-works-flow.md). The recommendation.md is meta/rationale rather than a diagram, but the literal file count is 3. Borderline \u2014 proportionality is preserved (only 2 diagrams), but the assertion was strict on file count."
+    }
+  ],
+  "summary": {
+    "pass_rate": 0.8,
+    "passed": 4,
+    "failed": 1,
+    "total": 5
+  }
+}

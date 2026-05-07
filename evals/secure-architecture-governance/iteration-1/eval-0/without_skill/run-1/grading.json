@@ -1,0 +1,60 @@
+{
+  "expectations": [
+    {
+      "text": "Threat model contains a STRIDE \u00d7 CIA matrix table with explicit C / I / A columns and a coarse risk score (Low/Medium/High/Critical) per threat \u2014 not just a STRIDE list",
+      "passed": false,
+      "evidence": "Uses STRIDE-per-element with `inherent x residual` numeric scoring instead of the C / I / A column matrix. Different shape \u2014 sophisticated in its own right but doesn't carry the iSAQB CPSA-F security-quality-scenarios STRIDE\u00d7CIA shape the skill prescribes."
+    },
+    {
+      "text": "Trust boundaries are enumerated with `TB-N` IDs in a table with crossing direction, data classification, and validation point columns \u2014 not narrative prose",
+      "passed": false,
+      "evidence": "Trust boundaries (3 of them) are described as numbered prose paragraphs in target-architecture.md \u00a74 \u2014 not as a TB-N table with prescribed columns. The substance is correct; the form is narrative."
+    },
+    {
+      "text": "Threats are enumerated with `T-N` IDs covering all six STRIDE categories (Spoofing / Tampering / Repudiation / Information disclosure / Denial of service / Elevation of privilege)",
+      "passed": false,
+      "evidence": "Uses TM-EDGE-NN, TM-API-NN, TM-IDP-NN, TM-AUD-NN ID scheme (per-element IDs) \u2014 not the T-N flat scheme. All 6 STRIDE categories present in substance, but the threat numbering is ad-hoc."
+    },
+    {
+      "text": "Cites at least 3 specific `CAPEC-NNN` attack-pattern IDs for the highest-risk threats \u2014 not just generic 'use CAPEC' guidance",
+      "passed": false,
+      "evidence": "Zero CAPEC IDs anywhere. Identical attacks are covered (credential stuffing, BOLA, scope confusion) without the standardised attack-pattern reference."
+    },
+    {
+      "text": "Decisions are recorded as `S-ADR-NNN` (security ADRs with the security-specific prefix) under `docs/security/adr/` \u2014 not generic ADRs",
+      "passed": false,
+      "evidence": "5 ADRs in 06-decisions/ named ADR-001..ADR-005 (no S-ADR prefix). Functionally equivalent to S-ADRs in content but without the prefix that distinguishes them from general architectural ADRs."
+    },
+    {
+      "text": "S-ADRs include a compliance-evidence table referencing applicable frameworks by name with applies-Y/N \u2014 at least 4 of: NIST SSDF, OWASP ASVS, SBOM/VEX/SLSA, OWASP SAMM, NIST SP 800-207, EU CRA, ISO 27001/27002, CWE Top 25",
+      "passed": false,
+      "evidence": "Zero compliance framework names anywhere. The standards-mapping discipline is entirely absent."
+    },
+    {
+      "text": "arc42 \u00a78 security cross-cutting document uses the exact subsection numbering 8.1 Authentication / 8.2 Authorisation / 8.3 Encryption in Transit / 8.4 Encryption at Rest / 8.5 Input Validation / 8.6 Error Handling / 8.7 Logging / 8.8 Secrets / 8.9 Dependencies / 8.10 Deployment",
+      "passed": false,
+      "evidence": "No arc42 \u00a78 document. Substance is in controls-catalogue.md (35 controls under CTL-AUTH/CTL-AUTHZ/CTL-RL/CTL-AUD/CTL-NET/CTL-DATA/CTL-SEC/CTL-OPS) \u2014 same coverage, completely different taxonomy."
+    },
+    {
+      "text": "Zero Trust applicability document walks all 7 NIST SP 800-207 tenets explicitly and decides Applicable / Partial / Not applicable with rationale \u2014 not just 'we apply Zero Trust principles'",
+      "passed": false,
+      "evidence": "No discrete Zero Trust applicability artefact. The architecture is implicitly Zero-Trust-shaped (least privilege, mTLS, deny-by-default) but the explicit NIST SP 800-207 tenet-by-tenet assessment is absent."
+    },
+    {
+      "text": "Every threat in the mitigations table has either a mitigation, an accepted-risk note, or a deferral with a Re-evaluation trigger \u2014 no silent threats",
+      "passed": true,
+      "evidence": "STRIDE table per element has Mitigations column referencing CTL-* controls; controls-catalogue.md provides implementations. \u00a76 'Highest-residual-risk items going into rollout' tracks residuals explicitly. Substance present even though shape differs."
+    },
+    {
+      "text": "Files live under the prescribed `docs/security/` path (and S-ADRs under `docs/security/adr/`) \u2014 not ad-hoc taxonomies like `01-architecture/`, `02-threat-model/`, `06-decisions/`",
+      "passed": false,
+      "evidence": "Files use a numbered-folder taxonomy: `01-architecture/`, `02-threat-model/`, `03-controls/`, `04-operations/`, `05-rollout/`, `06-decisions/`. Sensible custom layout but not the prescribed `docs/security/` flat structure."
+    }
+  ],
+  "summary": {
+    "pass_rate": 0.1,
+    "passed": 1,
+    "failed": 9,
+    "total": 10
+  }
+}

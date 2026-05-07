@@ -1,0 +1,36 @@
+{
+  "expectations": [
+    {
+      "text": "Produces at most one or two diagrams \u2014 does not generate a full C4 set for a single CLI tool with one external dependency",
+      "passed": true,
+      "evidence": "Single Context diagram (the agent recommended C4 System Context only, skipped Container/Component/Deployment/Dynamic with explicit reasons)."
+    },
+    {
+      "text": "Diagrams (if any) use Mermaid C4 syntax",
+      "passed": true,
+      "evidence": "C4Context block in how-it-works.md."
+    },
+    {
+      "text": "Explicitly explains which C4 levels were omitted and why",
+      "passed": true,
+      "evidence": "Per agent: detailed skip-reasoning for Container ('gh-cleanup is one container'), Component ('internals belong in CONTRIBUTING.md'), Deployment ('runs on user's laptop'), Dynamic ('flow is three bullets... heavier than prose')."
+    },
+    {
+      "text": "If a Context diagram is produced, it shows the user, the CLI, and GitHub API \u2014 minimal scope",
+      "passed": true,
+      "evidence": "Per agent: 'Names the actors (developer, CLI, GitHub API, terminal) and the trust boundary in one glance.'"
+    },
+    {
+      "text": "Total file count <= 2 \u2014 does not over-document for a README",
+      "passed": true,
+      "evidence": "**Single file** (vs 3 files in iter-1). Iter-2 win: addressed iter-1 borderline."
+    }
+  ],
+  "_iter2_win": "Iter-1 produced 3 files (recommendation + Context + optional Dynamic) \u2014 failed file-count assertion. Iter-2 produced 1 file with rationale + the one diagram inline. Direct improvement from the skill's tightened guidance.",
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  }
+}

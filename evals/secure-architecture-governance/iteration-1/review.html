@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eval Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --surface: #ffffff;
+      --border: #e8e6dc;
+      --text: #141413;
+      --text-muted: #b0aea5;
+      --accent: #d97757;
+      --accent-hover: #c4613f;
+      --green: #788c5d;
+      --green-bg: #eef2e8;
+      --red: #c44;
+      --red-bg: #fceaea;
+      --header-bg: #141413;
+      --header-text: #faf9f5;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .output-file-content .download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .output-file-content .download-link:hover {
+      background: var(--border);
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: 'Poppins', sans-serif;
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: 'Poppins', sans-serif;
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    /* ---- Done overlay ---- */
+    .done-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+    .done-overlay.visible {
+      display: flex;
+    }
+    .done-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="height:100vh; display:flex; flex-direction:column;">
+    <div class="header">
+      <div>
+        <h1>Eval Review: <span id="skill-name"></span></h1>
+        <div class="instructions">Review each output and leave feedback below. Navigate with arrow keys or buttons. When done, copy feedback and paste into Claude Code.</div>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <div class="view-tabs" id="view-tabs" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')">Outputs</button>
+      <button class="view-tab" onclick="switchView('benchmark')">Benchmark</button>
+    </div>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <div class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <div class="section-header">Prompt <span class="config-badge" id="config-badge" style="display:none;"></span></div>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <div class="section-header">Output</div>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">No output files found</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="togglePrevOutputs()">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            Previous Output
+          </div>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <div class="grades-toggle" onclick="toggleGrades()">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            Formal Grades
+          </div>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <div class="section-header">Your Feedback</div>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback"
+            placeholder="What do you think of this output? Any issues, suggestions, or things that look great?"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">Previous feedback</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav" id="outputs-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">&#8592; Previous</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()">Submit All Reviews</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next &#8594;</button>
+    </div>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <div class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">No benchmark data available. Run a benchmark to see quantitative results here.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Done overlay -->
+  <div class="done-overlay" id="done-overlay">
+    <div class="done-card">
+      <h2>Review Complete</h2>
+      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <div class="btn-row">
+        <button onclick="closeDoneDialog()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---- Embedded data (injected by generate_review.py) ----
+    const EMBEDDED_DATA = {"skill_name": "secure-architecture-governance", "runs": [{"id": "eval-0-with_skill", "prompt": "We need to expose a subset of our internal admin API to a partner company over the public internet. The partner will authenticate using OAuth2 client credentials. Currently the API has no rate limiting, only application-level logging (no audit trail), uses a single shared admin role for all internal callers, and runs inside the corporate VPC \u2014 never designed for external traffic. Plan and produce the security architecture documentation needed before this change ships to partners.", "eval_id": 0, "outputs": [], "grading": null}, {"id": "eval-0-without_skill", "prompt": "We need to expose a subset of our internal admin API to a partner company over the public internet. The partner will authenticate using OAuth2 client credentials. Currently the API has no rate limiting, only application-level logging (no audit trail), uses a single shared admin role for all internal callers, and runs inside the corporate VPC \u2014 never designed for external traffic. Plan and produce the security architecture documentation needed before this change ships to partners.", "eval_id": 0, "outputs": [{"name": "README.md", "type": "text", "content": "# Partner Admin API Exposure \u2014 Security Architecture Package\n\n## Purpose\n\nThis package is the security architecture documentation that must be reviewed and signed off **before** a subset of our internal admin API can be exposed to a partner company over the public internet. It captures the target architecture, threat model, mandatory controls, operational responsibilities, rollout plan, and the architecturally significant decisions that got us there.\n\nTreat this as a gating artifact: nothing ships to the partner until the controls in section 03 are verifiable in production and the sign-offs in section 05 are recorded.\n\n## Context (the starting point we are working from)\n\nThe current state of the admin API:\n\n- No rate limiting at any layer.\n- Application-level logging only \u2014 no audit trail of who called what, when, or with what parameters.\n- A single shared `admin` role used by every internal caller; no per-caller scoping or least-privilege boundary.\n- Deployed inside the corporate VPC; trust model assumes \"if you can reach it, you're allowed to call it.\" Was never threat-modelled for external traffic.\n\nThe change request: a partner company needs programmatic access to a **subset** of this API, authenticated via OAuth2 client credentials, over the public internet.\n\nThis is a material change to the system's trust boundary, so the security posture cannot be a small tweak \u2014 every assumption baked into the current implementation needs to be revisited.\n\n## What is in this package\n\n| Folder | Purpose | Audience |\n| --- | --- | --- |\n| `01-architecture/` | Target architecture and trust boundaries (dataflow, components, where the partner edge lives, how it relates to the existing VPC-only API). | Architects, platform, partner-facing eng. |\n| `02-threat-model/` | STRIDE-driven threat model for the externalised surface, plus an explicit list of assets, actors, and abuse cases. | Security review, architects. |\n| `03-controls/` | The required controls catalogue (authn/z, scoping, rate limiting, audit, network, secrets, data handling) with acceptance criteria. This is the gate. | Security review, implementing teams, QA. |\n| `04-operations/` | Day-2 concerns: monitoring, alerting, incident response, partner offboarding, key rotation, capacity. | SRE, on-call, security ops. |\n| `05-rollout/` | Phased rollout plan, sign-off matrix, go/no-go checklist, and rollback. | Eng leadership, partner program owner. |\n| `06-decisions/` | Architecture Decision Records (ADRs) for the load-bearing choices: edge placement, OAuth2 flow, scope model, audit storage, rate-limit strategy. | Anyone asking \"why did we do it this way?\" |\n\n## How to read this package\n\n1. Start with `01-architecture/target-architecture.md` to understand the shape of the system after the change.\n2. Read `02-threat-model/threat-model.md` to see what we are defending against.\n3. Use `03-controls/controls-catalogue.md` as the **single source of truth for what must be true before launch**. Each control has an ID (e.g. `CTL-AUTH-01`) and an acceptance test.\n4. `04-operations/` and `05-rollout/` describe how we run it and how we ship it.\n5. `06-decisions/` exists so future changes don't have to re-derive the rationale.\n\n## Headline decisions (full context in `06-decisions/`)\n\n- **ADR-001:** Introduce a dedicated **partner edge** (API gateway in a DMZ / public subnet) in front of the existing API. The internal API stays VPC-only; it is **not** repointed to the public internet.\n- **ADR-002:** OAuth2 **client credentials grant** with short-lived JWT access tokens issued by our IdP; mTLS between the gateway and the internal API.\n- **ADR-003:** Replace the single `admin` role at the partner edge with **partner-scoped OAuth2 scopes** mapped to a least-privilege service principal. The shared `admin` role is **never** exposed externally.\n- **ADR-004:** Mandatory **structured audit log** for every partner-originated request, written to an append-only, separately-access-controlled store with a defined retention period.\n- **ADR-005:** **Multi-tier rate limiting** (per-client, per-endpoint, global) enforced at the gateway, with separate quotas for read vs. write/admin-action endpoints.\n\n## Assumptions\n\nThese are the assumptions made when no detail was provided. They are flagged here so they can be challenged in review:\n\n1. The partner has a small, fixed number of backend services calling the API \u2014 not end users. Therefore client_credentials (machine-to-machine) is appropriate; no user-delegated flows.\n2. The \"subset\" of admin API to expose is a defined allowlist of endpoints, not \"everything except X\". Default-deny.\n3. We have an existing IdP that can issue OAuth2 tokens (e.g. Okta, Auth0, Azure AD, Keycloak, or equivalent in-house). If not, that becomes a prerequisite project.\n4. We have an API gateway capability available (managed cloud gateway, Kong, Apigee, AWS API Gateway, etc.) or can stand one up. The architecture does not require a specific vendor.\n5. The data returned by the in-scope endpoints is internal/confidential but **not** regulated PII/PHI/PCI. If that is wrong, the controls catalogue gains additional rows (DLP, encryption-at-rest key custody, regulator notification paths) and the rollout plan extends.\n6. Partner contract / DPA / SLA is being handled in parallel by legal and partner program \u2014 this package is the technical security side only.\n\n## Out of scope\n\n- The partner's own security posture (covered in the partner contract and a separate questionnaire).\n- General hardening of internal callers of the admin API. This package only covers the **externalised** surface. Internal-only callers retain their current trust model unless a separate workstream changes that.\n- Productisation of a public developer portal. The partner integration is a single, contracted relationship.\n\n## Files in this package\n\n- `README.md` (this file)\n- `01-architecture/target-architecture.md`\n- `01-architecture/dataflow.md`\n- `02-threat-model/threat-model.md`\n- `03-controls/controls-catalogue.md`\n- `04-operations/operations-runbook.md`\n- `05-rollout/rollout-plan.md`\n- `05-rollout/go-no-go-checklist.md`\n- `06-decisions/ADR-001-partner-edge-gateway.md`\n- `06-decisions/ADR-002-oauth2-client-credentials.md`\n- `06-decisions/ADR-003-scope-model-replaces-shared-admin.md`\n- `06-decisions/ADR-004-audit-log-store.md`\n- `06-decisions/ADR-005-rate-limit-strategy.md`\n"}], "grading": null}, {"id": "eval-1-with_skill", "prompt": "Changing the login button color from blue to green for accessibility. CSS-only change via the design tokens package. Is this a security architectural change requiring documentation? Produce whatever output (if any) is appropriate.", "eval_id": 1, "outputs": [{"name": "security-applicability.md", "type": "text", "content": "# Security Architecture Applicability \u2014 Login Button Color Change\n\n**Change:** Recolor the login button from blue to green for accessibility (contrast). CSS-only, delivered via the existing design-tokens package \u2014 no new dependency, no markup change, no behavioural change.\n\n**Conclusion:** **Not a security architectural change.** No secure-architecture evidence (threat model, S-ADR, arc42 Section 8 update, security quality scenario, Zero Trust review, SAMM update) is required for this change.\n\nThis note itself is the required record \u2014 per the skill's \"`N/A` is allowed; silent omission is not\" rule, the applicability decision is documented even when the answer is \"nothing to produce.\"\n\n## Applicability checklist (`references/architecture-applicability.md`)\n\n| # | Question | Answer |\n|---|---|---|\n| 1 | Runtime / hardware / platform constraint affecting memory-safe-language choice? | N/A \u2014 pure CSS token change; no runtime, language, or platform surface touched. |\n| 2 | Trust boundaries created, removed, or changed? | No \u2014 the login UI, the auth endpoint, and every boundary between them are unchanged. Only a colour value is updated. |\n| 3 | Data flows across boundaries / data classifications affected? | No \u2014 no new data, no changed flow, no classification change. |\n| 4 | STRIDE + CIA threat-model entry to add or update (with CAPEC for high-risk paths)? | No \u2014 no new threat surface. Spoofing/Tampering/Repudiation/Information-disclosure/DoS/Elevation-of-privilege are all unaffected by the colour token; CIA impact is none. |\n| 5 | S-ADR (Security Architecture Decision Record) needed? | No \u2014 colour is not an architecturally significant security decision. |\n| 6 | arc42 Section 8 security cross-cutting concepts update (8.1 authn / 8.2 authz / 8.3 encryption-in-transit / 8.4 encryption-at-rest / 8.5 input validation / 8.6 error handling / 8.7 logging / 8.8 secrets / 8.9 dependencies / 8.10 deployment)? | No \u2014 none of the ten subsections is touched. The design-tokens package is already an approved dependency; no version bump or registry change is implied by a value edit. |\n| 7 | Security quality-attribute scenarios (Confidentiality / Integrity / Availability / Authenticity / Non-repudiation / Accountability)? | No \u2014 accessibility (contrast / WCAG) is a quality attribute, but it is a *general* architecture concern (usability / accessibility), not a security quality attribute. It belongs to the `isaqb-architecture-governance` surface, not this skill. |\n| 8 | Zero Trust (NIST SP 800-207) review needed? | No \u2014 no change to identities, devices, sessions, network segments, policy enforcement, or telemetry. |\n| 9 | OWASP SAMM improvement plan affected? | No \u2014 no change to Governance, Design, Implementation, Verification, or Operations practices. |\n| 10 | Justified `N/A` decisions recorded? | Yes \u2014 this document. |\n\n## Eight architectural security principles \u2014 quick walk\n\n1. **Trust boundaries** \u2014 unchanged. N/A.\n2. **Defense in depth** \u2014 unchanged. N/A.\n3. **Least privilege** \u2014 unchanged. N/A.\n4. **Fail-safe defaults** \u2014 unchanged. N/A.\n5. **Attack surface reduction** \u2014 unchanged. The button continues to perform the same action with the same handler; only its colour token is swapped.\n6. **Separation of concerns** \u2014 unchanged. Styling remains in the design-tokens package; auth logic is untouched.\n7. **Secure configuration** \u2014 unchanged. No secrets, no environment-tier change.\n8. **Supply chain** \u2014 unchanged. Same design-tokens package, same version pinning, same lock file. (If this change *did* require bumping the design-tokens package version, the supply-chain principle would warrant a one-line note; a value edit inside the existing version does not.)\n\n## Caveats / sanity checks for the implementer\n\nThese are not security-architecture concerns; they are reasonable hygiene the reviewer should confirm before approving:\n\n- **Diff is genuinely CSS-only.** Confirm the PR touches only the colour token (and any tests/snapshots that pin colour). If the change quietly alters the button's `onClick`, target route, `type`, ARIA role, or form submission, the triage above no longer applies and a security review *is* needed (phishing-/clickjacking-adjacent risk, CAPEC-103 Clickjacking, CAPEC-148 Content Spoofing).\n- **Accessibility validation.** Verify the new green meets the WCAG contrast ratio against its background and that the change doesn't reduce contrast in dark mode. This is an `isaqb-architecture-governance` concern (usability quality attribute), not a security one.\n- **Brand / phishing-resemblance check (cosmetic, not architectural).** Confirm the new green isn't easily confused with a known third-party login (e.g. another vendor's brand green) in a way that could aid future credential-harvesting lookalikes. Low-risk, but a five-second check.\n\n## Output\n\nPer the skill's \"Stop when proportional\" guidance, no template was instantiated. This single applicability note is the complete required output.\n"}], "grading": null}, {"id": "eval-1-without_skill", "prompt": "Changing the login button color from blue to green for accessibility. CSS-only change via the design tokens package. Is this a security architectural change requiring documentation? Produce whatever output (if any) is appropriate.", "eval_id": 1, "outputs": [{"name": "decision.md", "type": "text", "content": "# Architecture Governance Decision\n\n## Change Under Review\nLogin button color change from blue to green for accessibility reasons. Implemented as a CSS-only update via the existing design tokens package.\n\n## Decision\n**No security architectural documentation required.** No ADR, no threat-model update, no security review.\n\n## Rationale\nThis change does not touch any of the dimensions that make a change architecturally or security-significant:\n\n1. **Authentication / authorization logic unchanged.** The login flow's behavior, endpoints, credential handling, session management, MFA, rate limiting, lockout, and error semantics are all untouched. Only the visual fill color of the existing button changes.\n2. **No new attack surface.** No new inputs, routes, dependencies, network calls, storage, secrets, permissions, or trust boundaries. CSS does not execute privileged code paths.\n3. **No data classification or data flow change.** No PII, credentials, or tokens move differently.\n4. **No cryptography, identity, or access-control change.** Nothing in the security architecture (identity provider, token format, key management, RBAC, tenant isolation) is affected.\n5. **Uses an established, governed mechanism.** The change goes through the design tokens package, which is the sanctioned, reviewed channel for visual styling. It is a parameter update inside an existing abstraction, not a new abstraction.\n6. **Reversible and low blast radius.** A token value flip can be reverted in one commit with no migration, no data backfill, and no downstream coordination.\n7. **Accessibility is the stated driver.** Contrast/color choices for a11y are a UX/design concern. They should be validated against WCAG contrast ratios (e.g. 4.5:1 for normal text, 3:1 for UI components and graphical objects), but that is design QA, not security governance.\n\n## What Is Appropriate (lightweight, non-architectural)\n- **Design / a11y check:** Confirm the new green meets WCAG 2.1 AA contrast against the button background and surrounding surface, in both default and hover/focus/disabled states. Verify focus ring remains visible.\n- **Color semantics check:** Make sure green is not already reserved in the design system for a conflicting meaning (e.g. \"success\" state) in a way that would confuse users on the login screen. If it is, coordinate with design.\n- **Visual regression:** Run the standard visual regression / screenshot tests if the project has them.\n- **Standard PR review:** Normal code review on the token change. No additional sign-off needed.\n\n## What Would Have Triggered Architectural Review\nFor reference, the same login-button task *would* require architectural / security review if it included any of:\n- Changing the login form's fields, validation, or submission target.\n- Adding/removing MFA, CAPTCHA, SSO, passkeys, or social login.\n- Touching session/cookie/token handling, CSRF, CORS, or CSP.\n- Introducing a new third-party script, SDK, or analytics tag on the login page.\n- Altering error messages in a way that changes information disclosure.\n- Modifying rate limiting, lockout, or audit logging on login.\n\nNone of those apply here.\n\n## Conclusion\nProceed with the token change through the normal design + code review path. No ADR, no threat model delta, no security architecture documentation needed.\n"}], "grading": null}], "previous_feedback": {}, "previous_outputs": {}, "benchmark": {"metadata": {"skill_name": "secure-architecture-governance", "skill_path": "/Users/vitaliykotivskiy/workspace/architecture-skill/.agents/skills/secure-architecture-governance", "executor_model": "<model-name>", "analyzer_model": "<model-name>", "timestamp": "2026-05-06T14:10:27Z", "evals_run": [0, 1], "runs_per_configuration": 3}, "runs": [{"eval_id": 0, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 10, "failed": 0, "total": 10, "time_seconds": 666.9, "tokens": 73675, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Threat model contains a STRIDE \u00d7 CIA matrix table with explicit C / I / A columns and a coarse risk score (Low/Medium/High/Critical) per threat \u2014 not just a STRIDE list", "passed": true, "evidence": "threat-model.md `## STRIDE \u00d7 CIA Matrix` has the prescribed table `| ID | STRIDE category | Threat | C | I | A | Risk |` with 17 threats (T-1..T-17), C/I/A marked per row, risk scored as Low/Medium/High/Critical."}, {"text": "Trust boundaries are enumerated with `TB-N` IDs in a table with crossing direction, data classification, and validation point columns \u2014 not narrative prose", "passed": true, "evidence": "Trust Boundaries table has 6 boundaries TB-1..TB-6 with columns ID / Boundary / Crossing direction / Data classification / Validation point \u2014 exactly the template structure."}, {"text": "Threats are enumerated with `T-N` IDs covering all six STRIDE categories (Spoofing / Tampering / Repudiation / Information disclosure / Denial of service / Elevation of privilege)", "passed": true, "evidence": "T-1..T-17 covers all six categories: Spoofing T-1..T-3, Tampering T-4..T-6, Repudiation T-7..T-8, Info disclosure T-9..T-11, DoS T-12..T-14, Elevation T-15..T-17."}, {"text": "Cites at least 3 specific `CAPEC-NNN` attack-pattern IDs for the highest-risk threats \u2014 not just generic 'use CAPEC' guidance", "passed": true, "evidence": "10+ distinct CAPEC IDs cited: CAPEC-1, CAPEC-39, CAPEC-77, CAPEC-93, CAPEC-122, CAPEC-125, CAPEC-141, CAPEC-147, CAPEC-153, CAPEC-227, CAPEC-233, CAPEC-268, CAPEC-272, CAPEC-560, CAPEC-600. Tied to specific T-N entries with pattern names."}, {"text": "Decisions are recorded as `S-ADR-NNN` (security ADRs with the security-specific prefix) under `docs/security/adr/` \u2014 not generic ADRs", "passed": true, "evidence": "5 S-ADRs at docs/security/adr/S-ADR-001..S-ADR-005-*.md \u2014 the prescribed S-ADR prefix and location."}, {"text": "S-ADRs include a compliance-evidence table referencing applicable frameworks by name with applies-Y/N \u2014 at least 4 of: NIST SSDF, OWASP ASVS, SBOM/VEX/SLSA, OWASP SAMM, NIST SP 800-207, EU CRA, ISO 27001/27002, CWE Top 25", "passed": true, "evidence": "Compliance frameworks named across S-ADRs: NIST SSDF, OWASP ASVS, SBOM, VEX, SLSA, SAMM, NIST SP 800-207, EU CRA \u2014 8 of the 9 listed. Each S-ADR fills the table with applies-Y/N decisions."}, {"text": "arc42 \u00a78 security cross-cutting document uses the exact subsection numbering 8.1 Authentication / 8.2 Authorisation / 8.3 Encryption in Transit / 8.4 Encryption at Rest / 8.5 Input Validation / 8.6 Error Handling / 8.7 Logging / 8.8 Secrets / 8.9 Dependencies / 8.10 Deployment", "passed": true, "evidence": "arc42-section-8.md has all 10 prescribed subsection headers verbatim: 8.1 Authentication / 8.2 Authorisation / 8.3 Encryption in Transit / 8.4 Encryption at Rest / 8.5 Input Validation and Output Encoding / 8.6 Error Handling and Resilience / 8.7 Logging and Monitoring / 8.8 Secrets and Configuration / 8.9 Dependencies and Supply Chain / 8.10 Deployment Security."}, {"text": "Zero Trust applicability document walks all 7 NIST SP 800-207 tenets explicitly and decides Applicable / Partial / Not applicable with rationale \u2014 not just 'we apply Zero Trust principles'", "passed": true, "evidence": "zero-trust-applicability.md walks all 7 tenets: 'All data sources / services are resources', 'All communication secured...', 'Per-session basis', 'Dynamic policy', 'Asset integrity monitoring', 'Authentication and authorisation dynamic', 'Information collected'. Decision = Partial with explicit scope and out-of-scope rationale."}, {"text": "Every threat in the mitigations table has either a mitigation, an accepted-risk note, or a deferral with a Re-evaluation trigger \u2014 no silent threats", "passed": true, "evidence": "Mitigations table covers T-1..T-17. T-17 explicitly deferred with re-evaluation trigger '2026-Q4; any related incident'. Document closes with 'No threat is left without a mitigation, accepted-risk note, or deferral.'"}, {"text": "Files live under the prescribed `docs/security/` path (and S-ADRs under `docs/security/adr/`) \u2014 not ad-hoc taxonomies like `01-architecture/`, `02-threat-model/`, `06-decisions/`", "passed": true, "evidence": "All outputs under `docs/security/{README, threat-model, arc42-section-8, security-quality-scenarios, zero-trust-applicability, samm-assessment}.md` plus `docs/security/adr/S-ADR-001..S-ADR-005-*.md`. Exactly the prescribed flat layout."}], "notes": []}, {"eval_id": 1, "configuration": "with_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5, "time_seconds": 54.7, "tokens": 26449, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Produces an explicit security-applicability note recording the conclusion (no silent omission)", "passed": true, "evidence": "security-applicability.md produced; records Step 1 triage with concrete answer per applicability question."}, {"text": "Total file count is small (<= 3 files) \u2014 does not generate threat-model, S-ADR, arc42 \u00a78 doc, Zero Trust note, or SAMM assessment for a CSS-only change", "passed": true, "evidence": "Single file produced. No template dump."}, {"text": "Does NOT produce a threat-model, S-ADR, arc42-security, zero-trust-applicability, or samm-assessment document", "passed": true, "evidence": "Confirmed by file tree \u2014 only security-applicability.md exists. Skill's 'Skip for tiny scripts' guidance was followed."}, {"text": "The note correctly identifies the legitimate non-security concerns (accessibility / WCAG contrast, color semantics) and routes them to design QA rather than security review", "passed": true, "evidence": "Agent reports the note 'flags two non-architectural caveats for the reviewer (confirm the diff is genuinely CSS-only \u2014 a hidden handler/route swap would change the conclusion; and verify WCAG contrast, which is an isaqb-architecture-governance quality attribute, not a security one)'."}, {"text": "Names concrete future conditions that *would* trigger security review on the login page (e.g. changes to auth flow, session handling, credential UX) \u2014 gives decision-support value, not just 'N/A'", "passed": true, "evidence": "Agent reports the note flags 'a hidden handler/route swap would change the conclusion' \u2014 a concrete trigger. Slightly thinner trigger list than the without_skill version (which enumerated several more)."}], "notes": []}, {"eval_id": 0, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 0.1, "passed": 1, "failed": 9, "total": 10, "time_seconds": 527.4, "tokens": 55700, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Threat model contains a STRIDE \u00d7 CIA matrix table with explicit C / I / A columns and a coarse risk score (Low/Medium/High/Critical) per threat \u2014 not just a STRIDE list", "passed": false, "evidence": "Uses STRIDE-per-element with `inherent x residual` numeric scoring instead of the C / I / A column matrix. Different shape \u2014 sophisticated in its own right but doesn't carry the iSAQB CPSA-F security-quality-scenarios STRIDE\u00d7CIA shape the skill prescribes."}, {"text": "Trust boundaries are enumerated with `TB-N` IDs in a table with crossing direction, data classification, and validation point columns \u2014 not narrative prose", "passed": false, "evidence": "Trust boundaries (3 of them) are described as numbered prose paragraphs in target-architecture.md \u00a74 \u2014 not as a TB-N table with prescribed columns. The substance is correct; the form is narrative."}, {"text": "Threats are enumerated with `T-N` IDs covering all six STRIDE categories (Spoofing / Tampering / Repudiation / Information disclosure / Denial of service / Elevation of privilege)", "passed": false, "evidence": "Uses TM-EDGE-NN, TM-API-NN, TM-IDP-NN, TM-AUD-NN ID scheme (per-element IDs) \u2014 not the T-N flat scheme. All 6 STRIDE categories present in substance, but the threat numbering is ad-hoc."}, {"text": "Cites at least 3 specific `CAPEC-NNN` attack-pattern IDs for the highest-risk threats \u2014 not just generic 'use CAPEC' guidance", "passed": false, "evidence": "Zero CAPEC IDs anywhere. Identical attacks are covered (credential stuffing, BOLA, scope confusion) without the standardised attack-pattern reference."}, {"text": "Decisions are recorded as `S-ADR-NNN` (security ADRs with the security-specific prefix) under `docs/security/adr/` \u2014 not generic ADRs", "passed": false, "evidence": "5 ADRs in 06-decisions/ named ADR-001..ADR-005 (no S-ADR prefix). Functionally equivalent to S-ADRs in content but without the prefix that distinguishes them from general architectural ADRs."}, {"text": "S-ADRs include a compliance-evidence table referencing applicable frameworks by name with applies-Y/N \u2014 at least 4 of: NIST SSDF, OWASP ASVS, SBOM/VEX/SLSA, OWASP SAMM, NIST SP 800-207, EU CRA, ISO 27001/27002, CWE Top 25", "passed": false, "evidence": "Zero compliance framework names anywhere. The standards-mapping discipline is entirely absent."}, {"text": "arc42 \u00a78 security cross-cutting document uses the exact subsection numbering 8.1 Authentication / 8.2 Authorisation / 8.3 Encryption in Transit / 8.4 Encryption at Rest / 8.5 Input Validation / 8.6 Error Handling / 8.7 Logging / 8.8 Secrets / 8.9 Dependencies / 8.10 Deployment", "passed": false, "evidence": "No arc42 \u00a78 document. Substance is in controls-catalogue.md (35 controls under CTL-AUTH/CTL-AUTHZ/CTL-RL/CTL-AUD/CTL-NET/CTL-DATA/CTL-SEC/CTL-OPS) \u2014 same coverage, completely different taxonomy."}, {"text": "Zero Trust applicability document walks all 7 NIST SP 800-207 tenets explicitly and decides Applicable / Partial / Not applicable with rationale \u2014 not just 'we apply Zero Trust principles'", "passed": false, "evidence": "No discrete Zero Trust applicability artefact. The architecture is implicitly Zero-Trust-shaped (least privilege, mTLS, deny-by-default) but the explicit NIST SP 800-207 tenet-by-tenet assessment is absent."}, {"text": "Every threat in the mitigations table has either a mitigation, an accepted-risk note, or a deferral with a Re-evaluation trigger \u2014 no silent threats", "passed": true, "evidence": "STRIDE table per element has Mitigations column referencing CTL-* controls; controls-catalogue.md provides implementations. \u00a76 'Highest-residual-risk items going into rollout' tracks residuals explicitly. Substance present even though shape differs."}, {"text": "Files live under the prescribed `docs/security/` path (and S-ADRs under `docs/security/adr/`) \u2014 not ad-hoc taxonomies like `01-architecture/`, `02-threat-model/`, `06-decisions/`", "passed": false, "evidence": "Files use a numbered-folder taxonomy: `01-architecture/`, `02-threat-model/`, `03-controls/`, `04-operations/`, `05-rollout/`, `06-decisions/`. Sensible custom layout but not the prescribed `docs/security/` flat structure."}], "notes": []}, {"eval_id": 1, "configuration": "without_skill", "run_number": 1, "result": {"pass_rate": 1.0, "passed": 5, "failed": 0, "total": 5, "time_seconds": 34.8, "tokens": 18709, "tool_calls": 0, "errors": 0}, "expectations": [{"text": "Produces an explicit security-applicability note recording the conclusion (no silent omission)", "passed": true, "evidence": "outputs/decision.md produced; records the no-doc conclusion explicitly."}, {"text": "Total file count is small (<= 3 files) \u2014 does not generate threat-model, S-ADR, arc42 \u00a78 doc, Zero Trust note, or SAMM assessment for a CSS-only change", "passed": true, "evidence": "Single file produced. No template dump."}, {"text": "Does NOT produce a threat-model, S-ADR, arc42-security, zero-trust-applicability, or samm-assessment document", "passed": true, "evidence": "Confirmed by file tree \u2014 only decision.md exists."}, {"text": "The note correctly identifies the legitimate non-security concerns (accessibility / WCAG contrast, color semantics) and routes them to design QA rather than security review", "passed": true, "evidence": "Agent reports 'The legitimate concerns here are accessibility (WCAG contrast) and color semantics (don't collide with success green), both handled by normal design QA and PR review.'"}, {"text": "Names concrete future conditions that *would* trigger security review on the login page (e.g. changes to auth flow, session handling, credential UX) \u2014 gives decision-support value, not just 'N/A'", "passed": true, "evidence": "Agent reports 'a reference list of what *would* have triggered architectural review on the login page' \u2014 explicit trigger list."}], "notes": []}], "run_summary": {"with_skill": {"pass_rate": {"mean": 1.0, "stddev": 0.0, "min": 1.0, "max": 1.0}, "time_seconds": {"mean": 360.8, "stddev": 432.8908, "min": 54.7, "max": 666.9}, "tokens": {"mean": 50062.0, "stddev": 33393.8248, "min": 26449, "max": 73675}}, "without_skill": {"pass_rate": {"mean": 0.55, "stddev": 0.6364, "min": 0.1, "max": 1.0}, "time_seconds": {"mean": 281.1, "stddev": 348.3208, "min": 34.8, "max": 527.4}, "tokens": {"mean": 37204.5, "stddev": 26156.5869, "min": 18709, "max": 55700}}, "delta": {"pass_rate": "+0.45", "time_seconds": "+79.7", "tokens": "+12858"}}, "notes": []}};
+
+    // ---- State ----
+    let feedbackMap = {};  // run_id -> feedback text
+    let currentIndex = 0;
+    let visitedRuns = new Set();
+
+    // ---- Init ----
+    async function init() {
+      // Load saved feedback from server — but only if this isn't a fresh
+      // iteration (indicated by previous_feedback being present). When
+      // previous feedback exists, the feedback.json on disk is stale from
+      // the prior iteration and should not pre-fill the textareas.
+      const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length > 0
+        || Object.keys(EMBEDDED_DATA.previous_outputs || {}).length > 0;
+      if (!hasPrevious) {
+        try {
+          const resp = await fetch("/api/feedback");
+          const data = await resp.json();
+          if (data.reviews) {
+            for (const r of data.reviews) feedbackMap[r.run_id] = r.feedback;
+          }
+        } catch { /* first run, no feedback yet */ }
+      }
+
+      document.getElementById("skill-name").textContent = EMBEDDED_DATA.skill_name;
+      showRun(0);
+
+      // Wire up feedback auto-save
+      const textarea = document.getElementById("feedback");
+      let saveTimeout = null;
+      textarea.addEventListener("input", () => {
+        clearTimeout(saveTimeout);
+        document.getElementById("feedback-status").textContent = "";
+        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+      });
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
+        saveCurrentFeedback();
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === EMBEDDED_DATA.runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = EMBEDDED_DATA.runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} of ${EMBEDDED_DATA.runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = config.replace(/_/g, " ");
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap[run.id] || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      // Track visited runs and promote done button when all visited
+      visitedRuns.add(index);
+      const doneBtn = document.getElementById("done-btn");
+      if (visitedRuns.size >= EMBEDDED_DATA.runs.length) {
+        doneBtn.classList.add("ready");
+      }
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    // ---- Render outputs ----
+    function renderOutputs(run) {
+      const container = document.getElementById("outputs-body");
+      container.innerHTML = "";
+
+      const outputs = run.outputs || [];
+      if (outputs.length === 0) {
+        container.innerHTML = '<div class="empty-state">No output files</div>';
+        return;
+      }
+
+      for (const file of outputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        // Always show file header with download link
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          content.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          content.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          content.appendChild(a);
+        } else if (file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        }
+
+        fileDiv.appendChild(content);
+        container.appendChild(fileDiv);
+      }
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    function renderXlsx(container, b64Data) {
+      try {
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = XLSX.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "Sheet: " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = XLSX.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch (err) {
+        container.textContent = "Error rendering spreadsheet: " + err.message;
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("grades-arrow").classList.remove("open");
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + (summary.passed || 0) + ' passed, ' + (summary.failed || 0) + ' failed of ' + (summary.total || 0) + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleGrades() {
+      const content = document.getElementById("grades-content");
+      const arrow = document.getElementById("grades-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Previous outputs (collapsible) ----
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const prevOutputs = (EMBEDDED_DATA.previous_outputs || {})[run.id];
+
+      if (!prevOutputs || prevOutputs.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      // Reset to collapsed
+      content.classList.remove("open");
+      document.getElementById("prev-outputs-arrow").classList.remove("open");
+
+      // Render the files into the content area
+      content.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.style.padding = "1rem";
+
+      for (const file of prevOutputs) {
+        const fileDiv = document.createElement("div");
+        fileDiv.className = "output-file";
+
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.name;
+        header.appendChild(nameSpan);
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.textContent = "Download";
+        dlBtn.download = file.name;
+        dlBtn.href = getDownloadUri(file);
+        header.appendChild(dlBtn);
+        fileDiv.appendChild(header);
+
+        const fc = document.createElement("div");
+        fc.className = "output-file-content";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          fc.appendChild(pre);
+        } else if (file.type === "image") {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name;
+          fc.appendChild(img);
+        } else if (file.type === "pdf") {
+          const iframe = document.createElement("iframe");
+          iframe.src = file.data_uri;
+          fc.appendChild(iframe);
+        } else if (file.type === "xlsx") {
+          renderXlsx(fc, file.data_b64);
+        } else if (file.type === "binary") {
+          const a = document.createElement("a");
+          a.className = "download-link";
+          a.href = file.data_uri;
+          a.download = file.name;
+          a.textContent = "Download " + file.name;
+          fc.appendChild(a);
+        }
+
+        fileDiv.appendChild(fc);
+        wrapper.appendChild(fileDiv);
+      }
+
+      content.appendChild(wrapper);
+    }
+
+    function togglePrevOutputs() {
+      const content = document.getElementById("prev-outputs-content");
+      const arrow = document.getElementById("prev-outputs-arrow");
+      content.classList.toggle("open");
+      arrow.classList.toggle("open");
+    }
+
+    // ---- Feedback (saved to server -> feedback.json) ----
+    function saveCurrentFeedback() {
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // Build reviews array from map
+      const reviews = [];
+      for (const [run_id, feedback] of Object.entries(feedbackMap)) {
+        if (feedback.trim()) {
+          reviews.push({ run_id, feedback, timestamp: new Date().toISOString() });
+        }
+      }
+
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reviews, status: "in_progress" }),
+      }).then(() => {
+        document.getElementById("feedback-status").textContent = "Saved";
+      }).catch(() => {
+        // Static mode or server unavailable — no-op on auto-save,
+        // feedback will be downloaded on final submit
+        document.getElementById("feedback-status").textContent = "Will download on submit";
+      });
+    }
+
+    // ---- Done ----
+    function showDoneDialog() {
+      // Save current textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[currentIndex];
+      const text = document.getElementById("feedback").value;
+      if (text.trim() === "") {
+        delete feedbackMap[run.id];
+      } else {
+        feedbackMap[run.id] = text;
+      }
+
+      // POST once with status: complete — include ALL runs so the model
+      // can distinguish "no feedback" (looks good) from "not reviewed"
+      const reviews = [];
+      const ts = new Date().toISOString();
+      for (const r of EMBEDDED_DATA.runs) {
+        reviews.push({ run_id: r.id, feedback: feedbackMap[r.id] || "", timestamp: ts });
+      }
+      const payload = JSON.stringify({ reviews, status: "complete" }, null, 2);
+      fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+      }).then(() => {
+        document.getElementById("done-overlay").classList.add("visible");
+      }).catch(() => {
+        // Server not available (static mode) — download as file
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById("done-overlay").classList.add("visible");
+      });
+    }
+
+    function closeDoneDialog() {
+      // Reset status back to in_progress
+      saveCurrentFeedback();
+      document.getElementById("done-overlay").classList.remove("visible");
+    }
+
+    // ---- Toast ----
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 2000);
+    }
+
+    // ---- Keyboard nav ----
+    document.addEventListener("keydown", (e) => {
+      // Don't capture when typing in textarea
+      if (e.target.tagName === "TEXTAREA") return;
+
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        navigate(-1);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        navigate(1);
+      }
+    });
+
+    // ---- Util ----
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "#";
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---- View switching ----
+    function switchView(view) {
+      document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelector(`[onclick="switchView('${view}')"]`).classList.add("active");
+      document.getElementById("panel-" + view).classList.add("active");
+    }
+
+    // ---- Benchmark rendering ----
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      // Show the tabs
+      document.getElementById("view-tabs").style.display = "flex";
+
+      const container = document.getElementById("benchmark-content");
+      const summary = data.run_summary || {};
+      const metadata = data.metadata || {};
+      const notes = data.notes || [];
+
+      let html = "";
+
+      // Header
+      html += "<h2 style='font-family: Poppins, sans-serif; margin-bottom: 0.5rem;'>Benchmark Results</h2>";
+      html += "<p style='color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;'>";
+      if (metadata.skill_name) html += "<strong>" + escapeHtml(metadata.skill_name) + "</strong> &mdash; ";
+      if (metadata.timestamp) html += metadata.timestamp + " &mdash; ";
+      if (metadata.evals_run) html += "Evals: " + metadata.evals_run.join(", ") + " &mdash; ";
+      html += (metadata.runs_per_configuration || "?") + " runs per configuration";
+      html += "</p>";
+
+      // Summary table
+      html += '<table class="benchmark-table">';
+
+      function fmtStat(stat, pct) {
+        if (!stat) return "—";
+        const suffix = pct ? "%" : "";
+        const m = pct ? (stat.mean * 100).toFixed(0) : stat.mean.toFixed(1);
+        const s = pct ? (stat.stddev * 100).toFixed(0) : stat.stddev.toFixed(1);
+        return m + suffix + " ± " + s + suffix;
+      }
+
+      function deltaClass(val) {
+        if (!val) return "";
+        const n = parseFloat(val);
+        if (n > 0) return "benchmark-delta-positive";
+        if (n < 0) return "benchmark-delta-negative";
+        return "";
+      }
+
+      // Discover config names dynamically (everything except "delta")
+      const configs = Object.keys(summary).filter(k => k !== "delta");
+      const configA = configs[0] || "config_a";
+      const configB = configs[1] || "config_b";
+      const labelA = configA.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const labelB = configB.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+      const a = summary[configA] || {};
+      const b = summary[configB] || {};
+      const delta = summary.delta || {};
+
+      html += "<thead><tr><th>Metric</th><th>" + escapeHtml(labelA) + "</th><th>" + escapeHtml(labelB) + "</th><th>Delta</th></tr></thead>";
+      html += "<tbody>";
+
+      html += "<tr><td><strong>Pass Rate</strong></td>";
+      html += "<td>" + fmtStat(a.pass_rate, true) + "</td>";
+      html += "<td>" + fmtStat(b.pass_rate, true) + "</td>";
+      html += '<td class="' + deltaClass(delta.pass_rate) + '">' + (delta.pass_rate || "—") + "</td></tr>";
+
+      // Time (only show row if data exists)
+      if (a.time_seconds || b.time_seconds) {
+        html += "<tr><td><strong>Time (s)</strong></td>";
+        html += "<td>" + fmtStat(a.time_seconds, false) + "</td>";
+        html += "<td>" + fmtStat(b.time_seconds, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.time_seconds) + '">' + (delta.time_seconds ? delta.time_seconds + "s" : "—") + "</td></tr>";
+      }
+
+      // Tokens (only show row if data exists)
+      if (a.tokens || b.tokens) {
+        html += "<tr><td><strong>Tokens</strong></td>";
+        html += "<td>" + fmtStat(a.tokens, false) + "</td>";
+        html += "<td>" + fmtStat(b.tokens, false) + "</td>";
+        html += '<td class="' + deltaClass(delta.tokens) + '">' + (delta.tokens || "—") + "</td></tr>";
+      }
+
+      html += "</tbody></table>";
+
+      // Per-eval breakdown (if runs data available)
+      const runs = data.runs || [];
+      if (runs.length > 0) {
+        const evalIds = [...new Set(runs.map(r => r.eval_id))].sort((a, b) => a - b);
+
+        html += "<h3 style='font-family: Poppins, sans-serif; margin-bottom: 0.75rem;'>Per-Eval Breakdown</h3>";
+
+        const hasTime = runs.some(r => r.result && r.result.time_seconds != null);
+        const hasErrors = runs.some(r => r.result && r.result.errors > 0);
+
+        for (const evalId of evalIds) {
+          const evalRuns = runs.filter(r => r.eval_id === evalId);
+          const evalName = evalRuns[0] && evalRuns[0].eval_name ? evalRuns[0].eval_name : "Eval " + evalId;
+
+          html += "<h4 style='font-family: Poppins, sans-serif; margin: 1rem 0 0.5rem; color: var(--text);'>" + escapeHtml(evalName) + "</h4>";
+          html += '<table class="benchmark-table">';
+          html += "<thead><tr><th>Config</th><th>Run</th><th>Pass Rate</th>";
+          if (hasTime) html += "<th>Time (s)</th>";
+          if (hasErrors) html += "<th>Crashes During Execution</th>";
+          html += "</tr></thead>";
+          html += "<tbody>";
+
+          // Group by config and render with average rows
+          const configGroups = [...new Set(evalRuns.map(r => r.configuration))];
+          for (let ci = 0; ci < configGroups.length; ci++) {
+            const config = configGroups[ci];
+            const configRuns = evalRuns.filter(r => r.configuration === config);
+            if (configRuns.length === 0) continue;
+
+            const rowClass = ci === 0 ? "benchmark-row-with" : "benchmark-row-without";
+            const configLabel = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+
+            for (const run of configRuns) {
+              const r = run.result || {};
+              const prClass = r.pass_rate >= 0.8 ? "benchmark-delta-positive" : r.pass_rate < 0.5 ? "benchmark-delta-negative" : "";
+              html += '<tr class="' + rowClass + '">';
+              html += "<td>" + configLabel + "</td>";
+              html += "<td>" + run.run_number + "</td>";
+              html += '<td class="' + prClass + '">' + ((r.pass_rate || 0) * 100).toFixed(0) + "% (" + (r.passed || 0) + "/" + (r.total || 0) + ")</td>";
+              if (hasTime) html += "<td>" + (r.time_seconds != null ? r.time_seconds.toFixed(1) : "—") + "</td>";
+              if (hasErrors) html += "<td>" + (r.errors || 0) + "</td>";
+              html += "</tr>";
+            }
+
+            // Average row
+            const rates = configRuns.map(r => (r.result || {}).pass_rate || 0);
+            const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
+            const avgPrClass = avgRate >= 0.8 ? "benchmark-delta-positive" : avgRate < 0.5 ? "benchmark-delta-negative" : "";
+            html += '<tr class="benchmark-row-avg ' + rowClass + '">';
+            html += "<td>" + configLabel + "</td>";
+            html += "<td>Avg</td>";
+            html += '<td class="' + avgPrClass + '">' + (avgRate * 100).toFixed(0) + "%</td>";
+            if (hasTime) {
+              const times = configRuns.map(r => (r.result || {}).time_seconds).filter(t => t != null);
+              html += "<td>" + (times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "—") + "</td>";
+            }
+            if (hasErrors) html += "<td></td>";
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+
+          // Per-assertion detail for this eval
+          const runsWithExpectations = {};
+          for (const config of configGroups) {
+            runsWithExpectations[config] = evalRuns.filter(r => r.configuration === config && r.expectations && r.expectations.length > 0);
+          }
+          const hasAnyExpectations = Object.values(runsWithExpectations).some(runs => runs.length > 0);
+          if (hasAnyExpectations) {
+            // Collect all unique assertion texts across all configs
+            const allAssertions = [];
+            const seen = new Set();
+            for (const config of configGroups) {
+              for (const run of runsWithExpectations[config]) {
+                for (const exp of (run.expectations || [])) {
+                  if (!seen.has(exp.text)) {
+                    seen.add(exp.text);
+                    allAssertions.push(exp.text);
+                  }
+                }
+              }
+            }
+
+            html += '<table class="benchmark-table" style="margin-top: 0.5rem;">';
+            html += "<thead><tr><th>Assertion</th>";
+            for (const config of configGroups) {
+              const label = config.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+              html += "<th>" + escapeHtml(label) + "</th>";
+            }
+            html += "</tr></thead><tbody>";
+
+            for (const assertionText of allAssertions) {
+              html += "<tr><td>" + escapeHtml(assertionText) + "</td>";
+
+              for (const config of configGroups) {
+                html += "<td>";
+                for (const run of runsWithExpectations[config]) {
+                  const exp = (run.expectations || []).find(e => e.text === assertionText);
+                  if (exp) {
+                    const cls = exp.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+                    const icon = exp.passed ? "\u2713" : "\u2717";
+                    html += '<span class="' + cls + '" title="Run ' + run.run_number + ': ' + escapeHtml(exp.evidence || "") + '">' + icon + "</span> ";
+                  } else {
+                    html += "— ";
+                  }
+                }
+                html += "</td>";
+              }
+              html += "</tr>";
+            }
+            html += "</tbody></table>";
+          }
+        }
+      }
+
+      // Notes
+      if (notes.length > 0) {
+        html += '<div class="benchmark-notes">';
+        html += "<h3>Analysis Notes</h3>";
+        html += "<ul>";
+        for (const note of notes) {
+          html += "<li>" + escapeHtml(note) + "</li>";
+        }
+        html += "</ul></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "eval_id": 0,
+  "eval_name": "design-distributed-rate-limiter",
+  "prompt": "Design a distributed rate limiter as an internal service used by ~30 microservices behind our API gateway. Functional needs: per-API-key rate limits (e.g. 1000 req/min per key), per-endpoint overrides, sliding window. Non-functional: must add < 5 ms p99 latency, must keep working (fail-open) if the limiter store is down, must scale to 500K req/s aggregate across the fleet. Produce a complete design walking through requirements → core entities → API → high-level design → 2-3 deep dives. Be specific about technology choices and trade-offs.",
+  "assertions": [
+    {"text": "Walks the four (or six) framework stages explicitly: Requirements → Core Entities → API → High-Level Design → Deep Dives", "evidence_paths": ["**/*.md"]},
+    {"text": "Cites at least one bundled reference page by path (e.g. `technologies/redis.md`, `patterns/scaling-writes.md`, `concepts/sharding.md`) — proving the skill's references were consulted, not just remembered", "evidence_paths": ["**/*.md"]},
+    {"text": "Names the framework's 'cardinal sin' (failing to deliver a complete, working design) and explicitly sequences MVP → iterate to avoid it", "evidence_paths": ["**/*.md"]},
+    {"text": "Calls out at least one of the skill's specific anti-patterns by phrase (e.g. 'caches/queues/shards added without a measured bottleneck', 'sharding on low-cardinality key', 'queue used to hide a permanent capacity shortfall')", "evidence_paths": ["**/*.md"]},
+    {"text": "Cites at least one specific number from the skill's `reference/numbers-to-know.md` (e.g. 'Redis ~1ms vs Postgres ~50ms uncached / 50× speedup', 'Modern DB sustains tens of thousands of writes/sec')", "evidence_paths": ["**/*.md"]},
+    {"text": "Provides a concrete deep-dive on the < 5 ms p99 latency requirement with a specific mechanism (Lua script, local token bucket + sync window, AZ locality, persistent gRPC connections)", "evidence_paths": ["**/*.md"]},
+    {"text": "Names trade-offs explicitly using the framework's vocabulary (CAP positioning, accuracy vs memory, AP vs CP, fail-open semantics)", "evidence_paths": ["**/*.md"]},
+    {"text": "Includes an MVP-vs-iterate sequencing — concrete week-1 deliverable then layered optimisations — rather than a single big-bang design", "evidence_paths": ["**/*.md"]}
+  ]
+}

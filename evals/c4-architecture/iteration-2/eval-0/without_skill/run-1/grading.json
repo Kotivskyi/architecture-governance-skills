@@ -1,0 +1,50 @@
+{
+  "expectations": [
+    {
+      "text": "Produces a C4 Level 1 (Context) diagram showing the system, customer, and external systems (Stripe, Auth0)",
+      "passed": false,
+      "evidence": "01-context.md exists and shows the right entities (Customer, Auth0, Stripe, Email Provider, platform), but uses `flowchart TB` with HTML formatting and class styling \u2014 NOT Mermaid C4 syntax. The substance of a context diagram is present; the form is wrong."
+    },
+    {
+      "text": "Produces a C4 Level 2 (Container) diagram showing SPA, gateway, the three services, their datastores, and Kafka topics (not a single 'Kafka' container)",
+      "passed": false,
+      "evidence": "02-containers.md uses `flowchart TB`. All containers shown but Kafka is a single bus container with topics listed in the label, not 5 separate ContainerQueue items."
+    },
+    {
+      "text": "Kafka is shown as individual topics (e.g. orders.created, payments.completed) \u2014 not a single 'Kafka' box",
+      "passed": false,
+      "evidence": "Single `kafka` flowchart node with 'Topics: \u2022 orders \u2022 payments \u2022 inventory' in the label. Anti-pattern flagged in the skill \u2014 fails this assertion."
+    },
+    {
+      "text": "Diagrams use Mermaid C4 syntax (C4Context / C4Container / C4Component blocks) \u2014 not free-form ASCII or PlantUML",
+      "passed": false,
+      "evidence": "Zero C4* blocks across all four diagram files. Used `flowchart TB` for L1/L2 and `sequenceDiagram` for the dynamic view. C4-shaped *content* but generic Mermaid form."
+    },
+    {
+      "text": "Every relationship has an action-verb label and (where applicable) a technology label like 'JSON/HTTPS', 'JDBC', 'gRPC' \u2014 not just 'uses'",
+      "passed": true,
+      "evidence": "Edges have labels with technology in brackets, e.g. 'REST + JWT [HTTPS / JSON]', 'Charge / refund [HTTPS]', 'publish order.created'. Action verbs and tech labels present even though syntax is generic."
+    },
+    {
+      "text": "Includes a brief explanatory README or top-level note explaining the diagram set, audience, and which levels were intentionally omitted/included with reasons",
+      "passed": true,
+      "evidence": "outputs/README.md exists with reading order, status, scope, and out-of-scope note. ADR-005 (in 04-decisions.md) records the explicit decision to stop at L2 with a trigger to add L3 per service."
+    },
+    {
+      "text": "Does NOT generate every C4 level indiscriminately \u2014 Component (L3) and Deployment (L4) are produced only if there's a stated reason; if produced, each must add value beyond the Container diagram",
+      "passed": true,
+      "evidence": "Stopped at L2 + Dynamic + ADRs. ADR-005 explicitly records the proportionality decision. Same proportionality discipline as the with-skill version, just absent the C4-syntax discipline."
+    },
+    {
+      "text": "Contains at least one Dynamic / request-flow diagram for the order-placement flow (the most architecturally significant interaction here)",
+      "passed": true,
+      "evidence": "03-dynamic-place-order.md exists with a `sequenceDiagram` for the place-order saga and the two interesting failure paths. Substance of a request-flow diagram, but generic mermaid sequenceDiagram rather than C4Dynamic."
+    }
+  ],
+  "summary": {
+    "pass_rate": 0.5,
+    "passed": 4,
+    "failed": 4,
+    "total": 8
+  }
+}

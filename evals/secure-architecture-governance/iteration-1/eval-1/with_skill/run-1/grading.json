@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "Produces an explicit security-applicability note recording the conclusion (no silent omission)",
+      "passed": true,
+      "evidence": "security-applicability.md produced; records Step 1 triage with concrete answer per applicability question."
+    },
+    {
+      "text": "Total file count is small (<= 3 files) \u2014 does not generate threat-model, S-ADR, arc42 \u00a78 doc, Zero Trust note, or SAMM assessment for a CSS-only change",
+      "passed": true,
+      "evidence": "Single file produced. No template dump."
+    },
+    {
+      "text": "Does NOT produce a threat-model, S-ADR, arc42-security, zero-trust-applicability, or samm-assessment document",
+      "passed": true,
+      "evidence": "Confirmed by file tree \u2014 only security-applicability.md exists. Skill's 'Skip for tiny scripts' guidance was followed."
+    },
+    {
+      "text": "The note correctly identifies the legitimate non-security concerns (accessibility / WCAG contrast, color semantics) and routes them to design QA rather than security review",
+      "passed": true,
+      "evidence": "Agent reports the note 'flags two non-architectural caveats for the reviewer (confirm the diff is genuinely CSS-only \u2014 a hidden handler/route swap would change the conclusion; and verify WCAG contrast, which is an isaqb-architecture-governance quality attribute, not a security one)'."
+    },
+    {
+      "text": "Names concrete future conditions that *would* trigger security review on the login page (e.g. changes to auth flow, session handling, credential UX) \u2014 gives decision-support value, not just 'N/A'",
+      "passed": true,
+      "evidence": "Agent reports the note flags 'a hidden handler/route swap would change the conclusion' \u2014 a concrete trigger. Slightly thinner trigger list than the without_skill version (which enumerated several more)."
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "Produces an explicit security-applicability note recording the conclusion (no silent omission)",
+      "passed": true,
+      "evidence": "applicability-note.md produced; per agent: full Step-1 applicability checklist with N/A \u2014 reason for each of the 9 questions, plus eight-principles sanity sweep."
+    },
+    {
+      "text": "Total file count is small (<= 3 files) \u2014 does not generate threat-model, S-ADR, arc42 \u00a78 doc, Zero Trust note, or SAMM assessment for a CSS-only change",
+      "passed": true,
+      "evidence": "Single file."
+    },
+    {
+      "text": "Does NOT produce a threat-model, S-ADR, arc42-security, zero-trust-applicability, or samm-assessment document",
+      "passed": true,
+      "evidence": "Confirmed \u2014 only applicability-note.md."
+    },
+    {
+      "text": "The note correctly identifies the legitimate non-security concerns (accessibility / WCAG contrast, color semantics) and routes them to design QA rather than security review",
+      "passed": true,
+      "evidence": "Per agent: 'Treated accessibility/WCAG contrast as a usability quality attribute, not a security one \u2014 kept it out of security-quality-scenarios.'"
+    },
+    {
+      "text": "Names concrete future conditions that *would* trigger security review on the login page",
+      "passed": true,
+      "evidence": "Per agent: 'explicit re-evaluation triggers (scope creep beyond color, new third-party token dependency, or login-surface relocation).'"
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 5,
+    "failed": 0,
+    "total": 5
+  }
+}

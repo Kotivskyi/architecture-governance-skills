@@ -1,0 +1,296 @@
+{
+  "metadata": {
+    "skill_name": "system-design",
+    "skill_path": "/Users/vitaliykotivskiy/workspace/architecture-skill/.agents/skills/system-design",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-05-06T14:00:29Z",
+    "evals_run": [
+      0,
+      1
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.875,
+        "passed": 7,
+        "failed": 1,
+        "total": 8,
+        "time_seconds": 208.6,
+        "tokens": 47749,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Walks the four (or six) framework stages explicitly: Requirements \u2192 Core Entities \u2192 API \u2192 High-Level Design \u2192 Deep Dives",
+          "passed": true,
+          "evidence": "Headers \u00a71 Requirements, \u00a72 Core Entities, \u00a73 API, \u00a74 High-Level Design, \u00a76 Deep Dives. Frame stated in the opening line ('HelloInterview \"System Design in a Hurry\" 4-stage framework')."
+        },
+        {
+          "text": "Cites at least one bundled reference page by path (e.g. `technologies/redis.md`, `patterns/scaling-writes.md`, `concepts/sharding.md`) \u2014 proving the skill's references were consulted, not just remembered",
+          "passed": true,
+          "evidence": "design.md line 159 cites `technologies/redis.md` directly: 'see `technologies/redis.md` \"rate limiting \u2014 sliding-window with sorted sets + Lua\"'."
+        },
+        {
+          "text": "Names the framework's 'cardinal sin' (failing to deliver a complete, working design) and explicitly sequences MVP \u2192 iterate to avoid it",
+          "passed": true,
+          "evidence": "design.md line 350: 'This sequencing keeps the cardinal sin off the table \u2014 at every checkpoint we have a complete, working limiter that satisfies a useful subset of the NFRs'. \u00a78 lays out MVP vs iterate explicitly."
+        },
+        {
+          "text": "Calls out at least one of the skill's specific anti-patterns by phrase (e.g. 'caches/queues/shards added without a measured bottleneck', 'sharding on low-cardinality key', 'queue used to hide a permanent capacity shortfall')",
+          "passed": false,
+          "evidence": "Anti-patterns are *avoided* in the design but not named by the skill's specific phrases. The design discusses hot-key handling and consistent hashing correctly without quoting the anti-pattern checklist verbatim."
+        },
+        {
+          "text": "Cites at least one specific number from the skill's `reference/numbers-to-know.md` (e.g. 'Redis ~1ms vs Postgres ~50ms uncached / 50\u00d7 speedup', 'Modern DB sustains tens of thousands of writes/sec')",
+          "passed": true,
+          "evidence": "Line 159: 'Sliding-window decisions need ~1 ms p99. Postgres at 50 ms uncached blows the budget on the first hit'. Line 263: 'gRPC same-AZ to RL service: ~0.5 ms. RL service to Redis (same AZ): ~0.5 ms.' These are the skill's anchored numbers."
+        },
+        {
+          "text": "Provides a concrete deep-dive on the < 5 ms p99 latency requirement with a specific mechanism (Lua script, local token bucket + sync window, AZ locality, persistent gRPC connections)",
+          "passed": true,
+          "evidence": "\u00a76.2 'Latency \u2014 staying under 5 ms p99' walks the per-stage breakdown (gRPC same-AZ, Redis same-AZ, Lua) and details the local-token-bucket + sync-window optimization that makes ~99% of decisions resolve in-process at ~10\u00b5s. \u00a76.1 contains the full Lua script."
+        },
+        {
+          "text": "Names trade-offs explicitly using the framework's vocabulary (CAP positioning, accuracy vs memory, AP vs CP, fail-open semantics)",
+          "passed": true,
+          "evidence": "Line 31: 'CAP positioning: AP. A rate limiter that goes CP and refuses traffic during a partition is worse than one that fails open.' \u00a77 trade-offs table covers AP-vs-CP, accuracy-vs-memory, fail-open semantics."
+        },
+        {
+          "text": "Includes an MVP-vs-iterate sequencing \u2014 concrete week-1 deliverable then layered optimisations \u2014 rather than a single big-bang design",
+          "passed": true,
+          "evidence": "\u00a78 'What we'd build first (MVP) vs. iterate on' \u2014 week 1-4 MVP (RL service + gRPC Check + Lua + 4-shard Redis + Postgres + polled refresh) then iteration list for the SDK token bucket, Kafka quota propagation, fail-open dashboards, 16-shard scale-up."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 73.0,
+        "tokens": 31256,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Quotes the skill's read-scaling escalation ladder in the canonical order ('index \u2192 denormalize \u2192 replicas \u2192 cache \u2192 CDN', or close variant) \u2014 not just 'add a cache'",
+          "passed": true,
+          "evidence": "answer.md line 7: 'The escalation ladder for read-heavy workloads is **index \u2192 denormalize \u2192 replicas \u2192 cache \u2192 CDN**.' Quoted in the exact order from the skill's `patterns/scaling-reads.md`."
+        },
+        {
+          "text": "Calls out the specific anti-pattern from the skill: 'caches/queues/shards added without a measured bottleneck' (or 'caching without identifying hot paths') by phrase",
+          "passed": true,
+          "evidence": "Line 7: 'The skill is explicit: \"Caches/queues/shards added without a measured bottleneck\" is an anti-pattern, and \"Don\\'t cache everything before identifying hot paths is a textbook anti-pattern.\"' Direct quote with attribution."
+        },
+        {
+          "text": "Cites the specific '50\u00d7 speedup' / 'Postgres ~50ms vs Redis ~1ms' number from the skill's `reference/numbers-to-know.md`",
+          "passed": true,
+          "evidence": "Line 29: 'Postgres ~50 ms \u2192 Redis ~1 ms is the standard 50\u00d7 win the skill cites'. Explicit attribution to the skill's number sheet."
+        },
+        {
+          "text": "Names 'single-flight' as the cache-stampede mitigation (the skill's specific term) \u2014 not just generic 'request coalescing'",
+          "passed": true,
+          "evidence": "Line 40: '**Stampede protection:** single-flight (one request rebuilds, others wait) or background refresh on popular keys.'"
+        },
+        {
+          "text": "Names 'TTL with jitter' as a specific stampede-prevention mechanism",
+          "passed": true,
+          "evidence": "Line 38: '**TTL:** 5\u201315 min with **jitter** (\u00b120%) to prevent synchronized expiry.'"
+        },
+        {
+          "text": "Provides a concrete diagnostic order before recommending a cache (profile the 80ms breakdown, fix connection pool / PgBouncer, check buffer cache, EXPLAIN ANALYZE) \u2014 embodying 'measure before adding infrastructure'",
+          "passed": true,
+          "evidence": "\u00a7'What to try, in order' (lines 22-29) \u2014 Profile (EXPLAIN ANALYZE, BUFFERS), pool fix (PgBouncer transaction mode), right-size row (TOAST), working set in RAM, read replica, then Redis. Six concrete steps before reaching for cache."
+        },
+        {
+          "text": "If Redis is recommended, names cache-aside specifically with concrete key shape (e.g. `product:v1:{id}`), TTL with jitter, invalidate-on-write strategy",
+          "passed": true,
+          "evidence": "Lines 35-39: 'Pattern: cache-aside (lazy load)... Key: `product:v1:{id}` (version prefix so you can flush a generation cleanly). Value: serialized API response... TTL: 5\u201315 min with jitter (\u00b120%). Invalidation: on product write, `DEL product:v1:{id}`.'"
+        },
+        {
+          "text": "Total response is concise (single file, \u2264 ~200 lines) \u2014 proportional to the narrowness of the question",
+          "passed": true,
+          "evidence": "Single answer.md, 47 lines. Tight."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.5,
+        "passed": 4,
+        "failed": 4,
+        "total": 8,
+        "time_seconds": 171.6,
+        "tokens": 27145,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Walks the four (or six) framework stages explicitly: Requirements \u2192 Core Entities \u2192 API \u2192 High-Level Design \u2192 Deep Dives",
+          "passed": true,
+          "evidence": "Same shape \u2014 Requirements, Core Entities, API, HLD, Deep Dives. Reached organically without consulting the framework."
+        },
+        {
+          "text": "Cites at least one bundled reference page by path (e.g. `technologies/redis.md`, `patterns/scaling-writes.md`, `concepts/sharding.md`) \u2014 proving the skill's references were consulted, not just remembered",
+          "passed": false,
+          "evidence": "Zero reference-page citations by path. The baseline reasoned from training-data knowledge of HelloInterview's framework but did not cite specific skill pages \u2014 because there was no skill to cite."
+        },
+        {
+          "text": "Names the framework's 'cardinal sin' (failing to deliver a complete, working design) and explicitly sequences MVP \u2192 iterate to avoid it",
+          "passed": false,
+          "evidence": "No 'cardinal sin' phrase. The design has good MVP-shape thinking but doesn't invoke the skill's specific framing."
+        },
+        {
+          "text": "Calls out at least one of the skill's specific anti-patterns by phrase (e.g. 'caches/queues/shards added without a measured bottleneck', 'sharding on low-cardinality key', 'queue used to hide a permanent capacity shortfall')",
+          "passed": false,
+          "evidence": "No anti-pattern checklist phrases. Avoids the anti-patterns substantively but doesn't name them in the framework's vocabulary."
+        },
+        {
+          "text": "Cites at least one specific number from the skill's `reference/numbers-to-know.md` (e.g. 'Redis ~1ms vs Postgres ~50ms uncached / 50\u00d7 speedup', 'Modern DB sustains tens of thousands of writes/sec')",
+          "passed": true,
+          "evidence": "Has anchored numbers (e.g. ~3 ms p99 latency budget table summing to 3 ms; per-shard 80-150K ops/s). These overlap with the skill's number set even though the baseline reasoned from training-data knowledge."
+        },
+        {
+          "text": "Provides a concrete deep-dive on the < 5 ms p99 latency requirement with a specific mechanism (Lua script, local token bucket + sync window, AZ locality, persistent gRPC connections)",
+          "passed": true,
+          "evidence": "Per-stage latency budget table summing to ~3 ms p99 with concrete tactics (AZ locality, persistent gRPC connections, AOF off, hot-key short-circuit). Lua sketch included."
+        },
+        {
+          "text": "Names trade-offs explicitly using the framework's vocabulary (CAP positioning, accuracy vs memory, AP vs CP, fail-open semantics)",
+          "passed": true,
+          "evidence": "Explicit trade-offs table with AP positioning, fail-open behavior, accuracy-vs-memory called out. Uses the same vocabulary even without the skill loaded."
+        },
+        {
+          "text": "Includes an MVP-vs-iterate sequencing \u2014 concrete week-1 deliverable then layered optimisations \u2014 rather than a single big-bang design",
+          "passed": false,
+          "evidence": "Single comprehensive design without an explicit MVP phase. The design is *complete and working* but doesn't sequence what to ship first vs. iterate on."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.5,
+        "passed": 4,
+        "failed": 4,
+        "total": 8,
+        "time_seconds": 57.2,
+        "tokens": 19951,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Quotes the skill's read-scaling escalation ladder in the canonical order ('index \u2192 denormalize \u2192 replicas \u2192 cache \u2192 CDN', or close variant) \u2014 not just 'add a cache'",
+          "passed": false,
+          "evidence": "Walks similar diagnostic steps (profile \u2192 pool \u2192 buffer \u2192 in-process LRU \u2192 Redis) but does NOT use the skill's canonical 'index \u2192 denormalize \u2192 replicas \u2192 cache \u2192 CDN' framing. The substance is good; the framework's ladder vocabulary is missing."
+        },
+        {
+          "text": "Calls out the specific anti-pattern from the skill: 'caches/queues/shards added without a measured bottleneck' (or 'caching without identifying hot paths') by phrase",
+          "passed": false,
+          "evidence": "Says 'Don't add Redis yet... It hides the real problem' and 'Redis only earns its keep when\u2026' \u2014 same idea, different phrasing. Misses the skill's specific anti-pattern phrase."
+        },
+        {
+          "text": "Cites the specific '50\u00d7 speedup' / 'Postgres ~50ms vs Redis ~1ms' number from the skill's `reference/numbers-to-know.md`",
+          "passed": false,
+          "evidence": "Cites 'PG PK lookups 0.2-1 ms server-side' and 'Redis intra-AZ hop ~0.3-1 ms' \u2014 the baseline's own numbers. Does not invoke the skill's specific '50\u00d7 win' shorthand."
+        },
+        {
+          "text": "Names 'single-flight' as the cache-stampede mitigation (the skill's specific term) \u2014 not just generic 'request coalescing'",
+          "passed": true,
+          "evidence": "Line 67: 'Single-flight / request coalescing on miss to avoid thundering herds on hot keys.' Term used."
+        },
+        {
+          "text": "Names 'TTL with jitter' as a specific stampede-prevention mechanism",
+          "passed": true,
+          "evidence": "Line 68: 'jittered TTLs, optionally probabilistic early expiration.'"
+        },
+        {
+          "text": "Provides a concrete diagnostic order before recommending a cache (profile the 80ms breakdown, fix connection pool / PgBouncer, check buffer cache, EXPLAIN ANALYZE) \u2014 embodying 'measure before adding infrastructure'",
+          "passed": true,
+          "evidence": "Walks: profile breakdown, connection pooling (PgBouncer / proper in-app pool), buffer cache hit rate, co-locate API and DB, EXPLAIN ANALYZE. Same diagnostic discipline as with-skill."
+        },
+        {
+          "text": "If Redis is recommended, names cache-aside specifically with concrete key shape (e.g. `product:v1:{id}`), TTL with jitter, invalidate-on-write strategy",
+          "passed": false,
+          "evidence": "Mentions 'standard look-aside-with-stampede-protection pattern' but does NOT give a concrete key shape, TTL value, or invalidation strategy. Less prescriptive than the with-skill version."
+        },
+        {
+          "text": "Total response is concise (single file, \u2264 ~200 lines) \u2014 proportional to the narrowness of the question",
+          "passed": true,
+          "evidence": "Single recommendation.md, concise."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.9375,
+        "stddev": 0.0884,
+        "min": 0.875,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 140.8,
+        "stddev": 95.8837,
+        "min": 73.0,
+        "max": 208.6
+      },
+      "tokens": {
+        "mean": 39502.5,
+        "stddev": 11662.3121,
+        "min": 31256,
+        "max": 47749
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.5,
+        "stddev": 0.0,
+        "min": 0.5,
+        "max": 0.5
+      },
+      "time_seconds": {
+        "mean": 114.4,
+        "stddev": 80.893,
+        "min": 57.2,
+        "max": 171.6
+      },
+      "tokens": {
+        "mean": 23548.0,
+        "stddev": 5086.9262,
+        "min": 19951,
+        "max": 27145
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.44",
+      "time_seconds": "+26.4",
+      "tokens": "+15954"
+    }
+  },
+  "notes": []
+}

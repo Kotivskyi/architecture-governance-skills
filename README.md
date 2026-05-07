@@ -1,6 +1,6 @@
 # architecture-governance-skills
 
-Four composable architecture skills for [Claude Code](https://docs.claude.com/en/docs/claude-code).
+A single Claude Code plugin that bundles four composable architecture skills.
 
 | Skill | What it does | Default location |
 |---|---|---|
@@ -9,30 +9,18 @@ Four composable architecture skills for [Claude Code](https://docs.claude.com/en
 | **c4-architecture** | C4 model diagrams in Mermaid syntax — Context, Container, Component, Dynamic, Deployment | embedded in iSAQB views when loaded together; otherwise `docs/architecture/diagrams/` |
 | **system-design** | HelloInterview "System Design in a Hurry" framework as a working skill — Requirements → Core Entities → API → Data Flow → High-Level Design → Deep Dives, plus a 49-page bundled reference corpus | none prescribed (it's a thinking tool) |
 
-Designed to **compose**. Each skill's `SKILL.md` has a "Composition" section that defines how outputs are routed when other skills are loaded — no duplicate files, no conflicting locations.
+Designed to **compose**. Each skill's `SKILL.md` has a "Composition" section that defines how outputs are routed when other skills in the bundle are loaded — no duplicate files, no conflicting locations.
 
 ## Install
 
-Add the marketplace once:
+One marketplace, one plugin, four skills:
 
 ```
-/plugin marketplace add <owner>/<repo>
+/plugin marketplace add Kotivskyi/architecture-governance-skills
+/plugin install architecture-governance@architecture-governance-skills
 ```
 
-Then install whichever skills you want — they work independently, but compose when used together:
-
-```
-/plugin install isaqb-architecture-governance@architecture-governance-skills
-/plugin install secure-architecture-governance@architecture-governance-skills
-/plugin install c4-architecture@architecture-governance-skills
-/plugin install system-design@architecture-governance-skills
-```
-
-Or install everything at once:
-
-```
-/plugin install architecture-governance-skills
-```
+That single install gives you all four skills. They activate independently based on which kind of work you're doing — Claude triggers each skill from its own description.
 
 ## When to use each
 
@@ -51,7 +39,29 @@ Everything else, **including dual-impact decisions where security is touched but
 
 These skills enforce **format discipline**, not novel content. A competent practitioner can produce architecture documentation without them; what the skills add is the *recognisable shape* that reviewers, auditors, and downstream readers expect — arc42 section names, iSAQB scenario IDs, STRIDE×CIA matrices, C4 Mermaid blocks, the HelloInterview decision-flow ladders. The shape is what makes the documentation useful months and years later, by people who weren't in the room when it was written.
 
-The four cover distinct surfaces and were tested for consistency end-to-end (cross-skill audit + a stress-test where one agent ran all four on a single multi-domain task without conflicts).
+The four cover distinct surfaces and were tested for consistency end-to-end (cross-skill audit + a stress-test where one agent ran all four on a single multi-domain task without conflicts). Iteration history is preserved under [`evals/`](./evals/) so future model versions can be benchmarked against the same prompts.
+
+## Evaluation evidence
+
+`evals/` carries the iteration-1 and iteration-2 evaluation history for each skill, plus a four-skill stress test. Each iteration directory contains:
+
+- `eval-N/eval_metadata.json` — the prompt + assertions used for that test case
+- `eval-N/{with_skill,without_skill}/run-1/grading.json` — assertion-by-assertion pass/fail with evidence
+- `eval-N/{with_skill,without_skill}/run-1/timing.json` — tokens + duration
+- `eval-N/{with_skill,without_skill}/run-1/outputs/` — the actual files the agent produced
+- `benchmark.json` / `benchmark.md` — aggregated stats per iteration
+- `review.html` — standalone reviewer (open in a browser; shows outputs side-by-side with grades)
+
+Headline iter-2 numbers (with-skill vs without-skill baseline):
+
+| Skill | with-skill | baseline | Δ pass rate |
+|---|---|---|---|
+| isaqb-architecture-governance | 100% | 55% | **+45 pp** |
+| secure-architecture-governance | 100% | 55% | **+45 pp** |
+| c4-architecture | 100% | 65% | **+35 pp** |
+| system-design | 100% | 50% | **+50 pp** |
+
+When you want to test a new model: rerun the prompts in `evals/<skill>/iteration-N/eval-*/eval_metadata.json` against that model with the bundled SKILL.md, grade against the same assertions, and compare timings + pass rate to the published baselines. The eval setup is intentionally framework-agnostic so you can swap the executor.
 
 ## Provenance
 
@@ -68,37 +78,39 @@ The skill wrappers, workflow narratives, composition rules, ADR-routing logic, a
 architecture-governance-skills/
 ├── .claude-plugin/marketplace.json
 ├── plugins/
-│   ├── isaqb-architecture-governance/
-│   │   ├── .claude-plugin/plugin.json
-│   │   └── skills/isaqb-architecture-governance/
-│   │       ├── SKILL.md
-│   │       ├── LICENSE
-│   │       ├── templates/   (8 arc42-shape evidence templates)
-│   │       └── references/  (6 guidance docs incl. cheatsheet)
-│   ├── secure-architecture-governance/
-│   │   ├── .claude-plugin/plugin.json
-│   │   └── skills/secure-architecture-governance/
-│   │       ├── SKILL.md
-│   │       ├── LICENSE
-│   │       ├── templates/   (6 evidence templates: threat model, S-ADR, arc42 §8, security quality scenarios, Zero Trust, SAMM)
-│   │       └── references/  (6 guidance docs incl. cheatsheet)
-│   ├── c4-architecture/
-│   │   ├── .claude-plugin/plugin.json
-│   │   └── skills/c4-architecture/
-│   │       ├── SKILL.md
-│   │       └── references/  (syntax, common mistakes, advanced patterns)
-│   └── system-design/
+│   └── architecture-governance/                    # one plugin, four skills
 │       ├── .claude-plugin/plugin.json
-│       └── skills/system-design/
-│           ├── SKILL.md
-│           └── references/  (49 pages: framework, concepts, patterns, technologies, worked examples, numbers-to-know)
+│       └── skills/
+│           ├── isaqb-architecture-governance/
+│           │   ├── SKILL.md
+│           │   ├── LICENSE
+│           │   ├── templates/   (8 arc42-shape evidence templates)
+│           │   └── references/  (6 guidance docs incl. cheatsheet)
+│           ├── secure-architecture-governance/
+│           │   ├── SKILL.md
+│           │   ├── LICENSE
+│           │   ├── templates/   (6 evidence templates: threat model, S-ADR, arc42 §8, security quality scenarios, Zero Trust, SAMM)
+│           │   └── references/  (6 guidance docs incl. cheatsheet)
+│           ├── c4-architecture/
+│           │   ├── SKILL.md
+│           │   └── references/  (syntax, common mistakes, advanced patterns)
+│           └── system-design/
+│               ├── SKILL.md
+│               └── references/  (49 pages: framework, concepts, patterns, technologies, worked examples, numbers-to-know)
+├── evals/                                          # iteration history (kept for future-model benchmarking)
+│   ├── isaqb-architecture-governance/{iteration-1,iteration-2}/
+│   ├── secure-architecture-governance/{iteration-1,iteration-2}/
+│   ├── c4-architecture/{iteration-1,iteration-2}/
+│   ├── system-design/{iteration-1,iteration-2}/
+│   └── cross-skill-stress-test/iteration-1/
+├── CROSS_SKILL_AUDIT.md
 └── README.md
 ```
 
 ## License
 
-MIT — same as the upstream presets that the iSAQB and secure-architecture skills derive from. See each plugin's `LICENSE` file.
+MIT — same as the upstream presets that the iSAQB and secure-architecture skills derive from. See each skill's `LICENSE` file.
 
 ## Contributing
 
-Issues and PRs welcome. The skills are designed for iteration; the [cross-skill audit](./CROSS_SKILL_AUDIT.md) names specific watch-items where rules may need to flip in practice.
+Issues and PRs welcome. The skills are designed for iteration; the [cross-skill audit](./CROSS_SKILL_AUDIT.md) names specific watch-items where rules may need to flip in practice. The `evals/` tree is the place to add new iterations as new models become available.
